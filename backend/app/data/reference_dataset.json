@@ -1,0 +1,587 @@
+{
+  "metadata": {
+    "id": "synthetic-finance-v1",
+    "name": "DataShadow fictional financial reference",
+    "version": "1.0.0",
+    "provenance": "Deterministic fictional records authored for DataShadow demonstration; no real individuals or population statistics.",
+    "synthetic": true
+  },
+  "records": [
+    {
+      "occupation_category": "student",
+      "region_category": "demo_north",
+      "monthly_income": 1500,
+      "monthly_expenses": 675.0,
+      "breakdown": {
+        "housing": 270.0,
+        "food": 168.75,
+        "transport": 101.25,
+        "other": 135.0
+      }
+    },
+    {
+      "occupation_category": "student",
+      "region_category": "demo_north",
+      "monthly_income": 1725,
+      "monthly_expenses": 862.5,
+      "breakdown": {
+        "housing": 345.0,
+        "food": 215.62,
+        "transport": 129.38,
+        "other": 172.5
+      }
+    },
+    {
+      "occupation_category": "student",
+      "region_category": "demo_north",
+      "monthly_income": 1950,
+      "monthly_expenses": 1072.5,
+      "breakdown": {
+        "housing": 429.0,
+        "food": 268.12,
+        "transport": 160.88,
+        "other": 214.5
+      }
+    },
+    {
+      "occupation_category": "student",
+      "region_category": "demo_south",
+      "monthly_income": 1825,
+      "monthly_expenses": 876.0,
+      "breakdown": {
+        "housing": 350.4,
+        "food": 219.0,
+        "transport": 131.4,
+        "other": 175.2
+      }
+    },
+    {
+      "occupation_category": "student",
+      "region_category": "demo_south",
+      "monthly_income": 2050,
+      "monthly_expenses": 1086.5,
+      "breakdown": {
+        "housing": 434.6,
+        "food": 271.62,
+        "transport": 162.97,
+        "other": 217.31
+      }
+    },
+    {
+      "occupation_category": "student",
+      "region_category": "demo_south",
+      "monthly_income": 2275,
+      "monthly_expenses": 1319.5,
+      "breakdown": {
+        "housing": 527.8,
+        "food": 329.88,
+        "transport": 197.92,
+        "other": 263.9
+      }
+    },
+    {
+      "occupation_category": "student",
+      "region_category": "demo_east",
+      "monthly_income": 2150,
+      "monthly_expenses": 1096.5,
+      "breakdown": {
+        "housing": 438.6,
+        "food": 274.12,
+        "transport": 164.47,
+        "other": 219.31
+      }
+    },
+    {
+      "occupation_category": "student",
+      "region_category": "demo_east",
+      "monthly_income": 2375,
+      "monthly_expenses": 1330.0,
+      "breakdown": {
+        "housing": 532.0,
+        "food": 332.5,
+        "transport": 199.5,
+        "other": 266.0
+      }
+    },
+    {
+      "occupation_category": "student",
+      "region_category": "demo_east",
+      "monthly_income": 2600,
+      "monthly_expenses": 1586.0,
+      "breakdown": {
+        "housing": 634.4,
+        "food": 396.5,
+        "transport": 237.9,
+        "other": 317.2
+      }
+    },
+    {
+      "occupation_category": "student",
+      "region_category": "demo_west",
+      "monthly_income": 2475,
+      "monthly_expenses": 1336.5,
+      "breakdown": {
+        "housing": 534.6,
+        "food": 334.12,
+        "transport": 200.47,
+        "other": 267.31
+      }
+    },
+    {
+      "occupation_category": "student",
+      "region_category": "demo_west",
+      "monthly_income": 2700,
+      "monthly_expenses": 1593.0,
+      "breakdown": {
+        "housing": 637.2,
+        "food": 398.25,
+        "transport": 238.95,
+        "other": 318.6
+      }
+    },
+    {
+      "occupation_category": "student",
+      "region_category": "demo_west",
+      "monthly_income": 2925,
+      "monthly_expenses": 1872.0,
+      "breakdown": {
+        "housing": 748.8,
+        "food": 468.0,
+        "transport": 280.8,
+        "other": 374.4
+      }
+    },
+    {
+      "occupation_category": "salaried",
+      "region_category": "demo_north",
+      "monthly_income": 2700,
+      "monthly_expenses": 1404.0,
+      "breakdown": {
+        "housing": 561.6,
+        "food": 351.0,
+        "transport": 210.6,
+        "other": 280.8
+      }
+    },
+    {
+      "occupation_category": "salaried",
+      "region_category": "demo_north",
+      "monthly_income": 2925,
+      "monthly_expenses": 1667.25,
+      "breakdown": {
+        "housing": 666.9,
+        "food": 416.81,
+        "transport": 250.09,
+        "other": 333.45
+      }
+    },
+    {
+      "occupation_category": "salaried",
+      "region_category": "demo_north",
+      "monthly_income": 3150,
+      "monthly_expenses": 1953.0,
+      "breakdown": {
+        "housing": 781.2,
+        "food": 488.25,
+        "transport": 292.95,
+        "other": 390.6
+      }
+    },
+    {
+      "occupation_category": "salaried",
+      "region_category": "demo_south",
+      "monthly_income": 3025,
+      "monthly_expenses": 1663.75,
+      "breakdown": {
+        "housing": 665.5,
+        "food": 415.94,
+        "transport": 249.56,
+        "other": 332.75
+      }
+    },
+    {
+      "occupation_category": "salaried",
+      "region_category": "demo_south",
+      "monthly_income": 3250,
+      "monthly_expenses": 1950.0,
+      "breakdown": {
+        "housing": 780.0,
+        "food": 487.5,
+        "transport": 292.5,
+        "other": 390.0
+      }
+    },
+    {
+      "occupation_category": "salaried",
+      "region_category": "demo_south",
+      "monthly_income": 3475,
+      "monthly_expenses": 2258.75,
+      "breakdown": {
+        "housing": 903.5,
+        "food": 564.69,
+        "transport": 338.81,
+        "other": 451.75
+      }
+    },
+    {
+      "occupation_category": "salaried",
+      "region_category": "demo_east",
+      "monthly_income": 3350,
+      "monthly_expenses": 1943.0,
+      "breakdown": {
+        "housing": 777.2,
+        "food": 485.75,
+        "transport": 291.45,
+        "other": 388.6
+      }
+    },
+    {
+      "occupation_category": "salaried",
+      "region_category": "demo_east",
+      "monthly_income": 3575,
+      "monthly_expenses": 2252.25,
+      "breakdown": {
+        "housing": 900.9,
+        "food": 563.06,
+        "transport": 337.84,
+        "other": 450.45
+      }
+    },
+    {
+      "occupation_category": "salaried",
+      "region_category": "demo_east",
+      "monthly_income": 3800,
+      "monthly_expenses": 2584.0,
+      "breakdown": {
+        "housing": 1033.6,
+        "food": 646.0,
+        "transport": 387.6,
+        "other": 516.8
+      }
+    },
+    {
+      "occupation_category": "salaried",
+      "region_category": "demo_west",
+      "monthly_income": 3675,
+      "monthly_expenses": 2241.75,
+      "breakdown": {
+        "housing": 896.7,
+        "food": 560.44,
+        "transport": 336.26,
+        "other": 448.35
+      }
+    },
+    {
+      "occupation_category": "salaried",
+      "region_category": "demo_west",
+      "monthly_income": 3900,
+      "monthly_expenses": 2574.0,
+      "breakdown": {
+        "housing": 1029.6,
+        "food": 643.5,
+        "transport": 386.1,
+        "other": 514.8
+      }
+    },
+    {
+      "occupation_category": "salaried",
+      "region_category": "demo_west",
+      "monthly_income": 4125,
+      "monthly_expenses": 2928.75,
+      "breakdown": {
+        "housing": 1171.5,
+        "food": 732.19,
+        "transport": 439.31,
+        "other": 585.75
+      }
+    },
+    {
+      "occupation_category": "self_employed",
+      "region_category": "demo_north",
+      "monthly_income": 3900,
+      "monthly_expenses": 2301.0,
+      "breakdown": {
+        "housing": 920.4,
+        "food": 575.25,
+        "transport": 345.15,
+        "other": 460.2
+      }
+    },
+    {
+      "occupation_category": "self_employed",
+      "region_category": "demo_north",
+      "monthly_income": 4125,
+      "monthly_expenses": 2640.0,
+      "breakdown": {
+        "housing": 1056.0,
+        "food": 660.0,
+        "transport": 396.0,
+        "other": 528.0
+      }
+    },
+    {
+      "occupation_category": "self_employed",
+      "region_category": "demo_north",
+      "monthly_income": 4350,
+      "monthly_expenses": 3001.5,
+      "breakdown": {
+        "housing": 1200.6,
+        "food": 750.38,
+        "transport": 450.22,
+        "other": 600.3
+      }
+    },
+    {
+      "occupation_category": "self_employed",
+      "region_category": "demo_south",
+      "monthly_income": 4225,
+      "monthly_expenses": 2619.5,
+      "breakdown": {
+        "housing": 1047.8,
+        "food": 654.88,
+        "transport": 392.93,
+        "other": 523.89
+      }
+    },
+    {
+      "occupation_category": "self_employed",
+      "region_category": "demo_south",
+      "monthly_income": 4450,
+      "monthly_expenses": 2981.5,
+      "breakdown": {
+        "housing": 1192.6,
+        "food": 745.38,
+        "transport": 447.22,
+        "other": 596.3
+      }
+    },
+    {
+      "occupation_category": "self_employed",
+      "region_category": "demo_south",
+      "monthly_income": 4675,
+      "monthly_expenses": 3366.0,
+      "breakdown": {
+        "housing": 1346.4,
+        "food": 841.5,
+        "transport": 504.9,
+        "other": 673.2
+      }
+    },
+    {
+      "occupation_category": "self_employed",
+      "region_category": "demo_east",
+      "monthly_income": 4550,
+      "monthly_expenses": 2957.5,
+      "breakdown": {
+        "housing": 1183.0,
+        "food": 739.38,
+        "transport": 443.62,
+        "other": 591.5
+      }
+    },
+    {
+      "occupation_category": "self_employed",
+      "region_category": "demo_east",
+      "monthly_income": 4775,
+      "monthly_expenses": 3342.5,
+      "breakdown": {
+        "housing": 1337.0,
+        "food": 835.62,
+        "transport": 501.38,
+        "other": 668.5
+      }
+    },
+    {
+      "occupation_category": "self_employed",
+      "region_category": "demo_east",
+      "monthly_income": 5000,
+      "monthly_expenses": 3750.0,
+      "breakdown": {
+        "housing": 1500.0,
+        "food": 937.5,
+        "transport": 562.5,
+        "other": 750.0
+      }
+    },
+    {
+      "occupation_category": "self_employed",
+      "region_category": "demo_west",
+      "monthly_income": 4875,
+      "monthly_expenses": 3315.0,
+      "breakdown": {
+        "housing": 1326.0,
+        "food": 828.75,
+        "transport": 497.25,
+        "other": 663.0
+      }
+    },
+    {
+      "occupation_category": "self_employed",
+      "region_category": "demo_west",
+      "monthly_income": 5100,
+      "monthly_expenses": 3723.0,
+      "breakdown": {
+        "housing": 1489.2,
+        "food": 930.75,
+        "transport": 558.45,
+        "other": 744.6
+      }
+    },
+    {
+      "occupation_category": "self_employed",
+      "region_category": "demo_west",
+      "monthly_income": 5325,
+      "monthly_expenses": 4153.5,
+      "breakdown": {
+        "housing": 1661.4,
+        "food": 1038.38,
+        "transport": 623.02,
+        "other": 830.7
+      }
+    },
+    {
+      "occupation_category": "other",
+      "region_category": "demo_north",
+      "monthly_income": 5100,
+      "monthly_expenses": 3366.0,
+      "breakdown": {
+        "housing": 1346.4,
+        "food": 841.5,
+        "transport": 504.9,
+        "other": 673.2
+      }
+    },
+    {
+      "occupation_category": "other",
+      "region_category": "demo_north",
+      "monthly_income": 5325,
+      "monthly_expenses": 3780.75,
+      "breakdown": {
+        "housing": 1512.3,
+        "food": 945.19,
+        "transport": 567.11,
+        "other": 756.15
+      }
+    },
+    {
+      "occupation_category": "other",
+      "region_category": "demo_north",
+      "monthly_income": 5550,
+      "monthly_expenses": 4218.0,
+      "breakdown": {
+        "housing": 1687.2,
+        "food": 1054.5,
+        "transport": 632.7,
+        "other": 843.6
+      }
+    },
+    {
+      "occupation_category": "other",
+      "region_category": "demo_south",
+      "monthly_income": 5425,
+      "monthly_expenses": 3743.25,
+      "breakdown": {
+        "housing": 1497.3,
+        "food": 935.81,
+        "transport": 561.49,
+        "other": 748.65
+      }
+    },
+    {
+      "occupation_category": "other",
+      "region_category": "demo_south",
+      "monthly_income": 5650,
+      "monthly_expenses": 4181.0,
+      "breakdown": {
+        "housing": 1672.4,
+        "food": 1045.25,
+        "transport": 627.15,
+        "other": 836.2
+      }
+    },
+    {
+      "occupation_category": "other",
+      "region_category": "demo_south",
+      "monthly_income": 5875,
+      "monthly_expenses": 4641.25,
+      "breakdown": {
+        "housing": 1856.5,
+        "food": 1160.31,
+        "transport": 696.19,
+        "other": 928.25
+      }
+    },
+    {
+      "occupation_category": "other",
+      "region_category": "demo_east",
+      "monthly_income": 5750,
+      "monthly_expenses": 4140.0,
+      "breakdown": {
+        "housing": 1656.0,
+        "food": 1035.0,
+        "transport": 621.0,
+        "other": 828.0
+      }
+    },
+    {
+      "occupation_category": "other",
+      "region_category": "demo_east",
+      "monthly_income": 5975,
+      "monthly_expenses": 4600.75,
+      "breakdown": {
+        "housing": 1840.3,
+        "food": 1150.19,
+        "transport": 690.11,
+        "other": 920.15
+      }
+    },
+    {
+      "occupation_category": "other",
+      "region_category": "demo_east",
+      "monthly_income": 6200,
+      "monthly_expenses": 5084.0,
+      "breakdown": {
+        "housing": 2033.6,
+        "food": 1271.0,
+        "transport": 762.6,
+        "other": 1016.8
+      }
+    },
+    {
+      "occupation_category": "other",
+      "region_category": "demo_west",
+      "monthly_income": 6075,
+      "monthly_expenses": 4556.25,
+      "breakdown": {
+        "housing": 1822.5,
+        "food": 1139.06,
+        "transport": 683.44,
+        "other": 911.25
+      }
+    },
+    {
+      "occupation_category": "other",
+      "region_category": "demo_west",
+      "monthly_income": 6300,
+      "monthly_expenses": 5040.0,
+      "breakdown": {
+        "housing": 2016.0,
+        "food": 1260.0,
+        "transport": 756.0,
+        "other": 1008.0
+      }
+    },
+    {
+      "occupation_category": "other",
+      "region_category": "demo_west",
+      "monthly_income": 6525,
+      "monthly_expenses": 2936.25,
+      "breakdown": {
+        "housing": 1174.5,
+        "food": 734.06,
+        "transport": 440.44,
+        "other": 587.25
+      }
+    }
+  ]
+}

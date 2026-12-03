@@ -4,9 +4,9 @@ export function MemoryNotice() {
     <div className="memory-notice">
       <ShieldCheck size={22} aria-hidden="true" />
       <div>
-        <strong>Your data stays in this browser’s memory.</strong>
+        <strong>Your personal profile stays in this browser’s memory.</strong>
         <p>
-          Nothing entered here is sent to the backend or saved to storage.
+          Personal profile inputs are not sent to the backend or saved to storage.
           Refreshing this page clears all entered data.
         </p>
       </div>

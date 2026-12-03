@@ -17,6 +17,8 @@ import { Overview } from "./pages/Overview";
 import { emptyData } from "./features/data-input/model";
 import { classifyDataset } from "./features/classification/classifier";
 import { DataClassification } from "./pages/DataClassification";
+import { useLocalComputations } from "./features/computation/useLocalComputations";
+import { ExecutionEngine } from "./pages/ExecutionEngine";
 const navigation = [
   { name: "Overview", icon: LayoutDashboard },
   { name: "Data Input", icon: FileInput },
@@ -28,6 +30,7 @@ const navigation = [
 export default function App() {
   const [page, setPage] = useState("Overview");
   const [data, setData] = useState({ ...emptyData });
+  const engine = useLocalComputations(data);
   const results = useMemo(() => classifyDataset(data), [data]);
   const [menuOpen, setMenuOpen] = useState(false);
   return (
@@ -76,7 +79,7 @@ export default function App() {
               >
                 <Icon size={19} />
                 <span>{name}</span>
-                {index > 2 && <span className="soon">Soon</span>}
+                {index > 3 && <span className="soon">Soon</span>}
               </button>
             ))}
           </nav>
@@ -91,7 +94,7 @@ export default function App() {
               One intentional step at a time.
             </p>
             <div className="version">
-              SNH-WD-03 <span>v0.2.0</span>
+              SNH-WD-03 <span>v0.4.0</span>
             </div>
           </div>
         </div>
@@ -107,12 +110,20 @@ export default function App() {
               openInput={() => setPage("Data Input")}
               openClassification={() => setPage("Data Classification")}
               classifiedCount={results.length}
+              executedCount={engine.executedCount}
+              openExecution={() => setPage("Execution Engine")}
             />
           ) : page === "Data Input" ? (
             <DataInput data={data} setData={setData} />
           ) : page === "Data Classification" ? (
             <DataClassification
               results={results}
+              openInput={() => setPage("Data Input")}
+            />
+          ) : page === "Execution Engine" ? (
+            <ExecutionEngine
+              data={data}
+              engine={engine}
               openInput={() => setPage("Data Input")}
             />
           ) : (
@@ -141,7 +152,7 @@ export default function App() {
           )}
           <footer className="page-footer">
             <span>DataShadow · Built for a more private web</span>
-            <span>Phase 2 / Browser-side classification</span>
+            <span>Phase 4 / Remote computation</span>
           </footer>
         </main>
       </div>

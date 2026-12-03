@@ -1,4 +1,4 @@
-const baseUrl = (
+export const baseUrl = (
   import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000"
 ).replace(/\/$/, "");
 // Deliberately accepts no form data and sends no credentials, body or query parameters.

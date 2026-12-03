@@ -25,7 +25,7 @@ export function DataInput({
           <h1>Data input</h1>
           <p>A small starting point. A more private way forward.</p>
         </div>
-        <span className="phase-tag">Phase 2 · Classification</span>
+        <span className="phase-tag">Phase 4 · Browser-only profile</span>
       </div>
       <MemoryNotice />
       <div className="input-layout">
@@ -187,8 +187,8 @@ export function DataInput({
             <ShieldNote />
             <h3>A private starting point</h3>
             <p>
-              View browser-side results on Data Classification. Execution
-              arrives in a future phase.
+              View browser-side results on Data Classification and run local
+              financial tasks in Execution Engine.
             </p>
           </div>
         </aside>

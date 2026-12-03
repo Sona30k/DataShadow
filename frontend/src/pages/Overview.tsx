@@ -8,14 +8,20 @@ import {
 } from "lucide-react";
 import { useBackendHealth } from "../hooks/useBackendHealth";
 import { MemoryNotice } from "../components/MemoryNotice";
+import { remoteTaskIds } from "../features/computation/remoteTaskRegistry";
+import { tasks } from "../features/computation/taskRegistry";
 export function Overview({
   openInput,
   openClassification,
   classifiedCount,
+  executedCount,
+  openExecution,
 }: {
   openInput: () => void;
   openClassification: () => void;
   classifiedCount: number;
+  executedCount: number;
+  openExecution: () => void;
 }) {
   const { status, retry } = useBackendHealth();
   return (
@@ -26,7 +32,7 @@ export function Overview({
           <h1>Overview</h1>
           <p>Less data shared. More control by design.</p>
         </div>
-        <span className="phase-tag">Phase 2 · Classification</span>
+        <span className="phase-tag">Phase 4 · Remote computation</span>
       </div>
       <section className="hero">
         <div>
@@ -46,22 +52,22 @@ export function Overview({
         </div>
         <div
           className="architecture"
-          aria-label="Form data remains in browser memory. Only an independent health check contacts the backend."
+          aria-label="Browser-side classification and local computation retain profile data. Explicit restricted task requests access backend reference computations."
         >
           <div className="browser-node">
             <Laptop size={30} />
             <strong>Your browser</strong>
-            <span>Form + local classification</span>
+            <span>Form · classification · computation</span>
             <span className="node-tag">Memory only</span>
           </div>
           <div className="health-line">
-            <span>Health check only</span>
+            <span>Restricted task requests + health</span>
             <div />
           </div>
           <div className="server-node">
             <Server size={26} />
             <strong>Backend</strong>
-            <span>No form data</span>
+            <span>Synthetic reference computation</span>
           </div>
         </div>
       </section>
@@ -69,7 +75,7 @@ export function Overview({
       <section className="panel phase-progress">
         <div>
           <h2>Phase 1: Foundation complete</h2>
-          <p>Phase 2: Sensitive Data Classification available</p>
+          <p>Phase 2: Sensitive Data Classification completed</p>
           <p>
             <strong>{classifiedCount} currently classified fields</strong> ·
             Browser-side classification{" "}
@@ -78,6 +84,26 @@ export function Overview({
         </div>
         <button className="button primary" onClick={openClassification}>
           Open classification
+        </button>
+      </section>
+      <section className="panel phase-progress">
+        <div>
+          <h2>Phase 3: Local Computation completed</h2>
+          <p>
+            Phase 4: Remote Computation available · {remoteTaskIds.length}{" "}
+            registered remote tasks
+          </p>
+          <p>
+            {tasks.length} registered local tasks · {executedCount} task
+            executions this session
+          </p>
+          <p>
+            Completed, unavailable and computation-error runs count; validation
+            failures and cancellations do not.
+          </p>
+        </div>
+        <button className="button primary" onClick={openExecution}>
+          Open Execution Engine
         </button>
       </section>
       <div className="overview-grid">
@@ -125,8 +151,11 @@ export function Overview({
             <ShieldCheck size={21} />
           </div>
           <h2>Current boundaries</h2>
-          <strong className="card-value">Local classification available</strong>
-          <p>Execution, encryption, and privacy auditing remain future work.</p>
+          <strong className="card-value">Local computation available</strong>
+          <p>
+            Automatic execution decisions, general data minimization, network
+            activity, encryption and privacy auditing remain future work.
+          </p>
           <span className="small-label">Use synthetic information</span>
         </section>
       </div>

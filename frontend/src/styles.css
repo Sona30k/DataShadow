@@ -1048,3 +1048,218 @@ dd,
     padding: 20px 15px;
   }
 }
+.task-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 25px;
+}
+.computation-task {
+  padding: 23px;
+  display: flex;
+  flex-direction: column;
+}
+.computation-task h3 {
+  font-size: 18px;
+  margin: 14px 0 5px;
+}
+.computation-task p {
+  font-size: 14px;
+  color: #657d6e;
+}
+.computation-task .playground-actions {
+  margin-top: auto;
+  padding-top: 14px;
+  flex-wrap: wrap;
+}
+.selected-task {
+  border-color: #438a69;
+  box-shadow: 0 0 0 1px #438a69;
+}
+.input-overview {
+  margin-bottom: 26px;
+}
+.required-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  padding: 24px;
+}
+.required-inputs > div {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  flex-direction: column;
+  font-size: 14px;
+}
+.excluded-fields {
+  padding: 0 24px 12px;
+}
+.execution-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+.execution-toolbar .playground-actions {
+  margin: 0;
+  flex-wrap: wrap;
+}
+.result-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  padding: 24px;
+}
+.result-card {
+  min-width: 0;
+  border: 1px solid #e1e9e4;
+  padding: 20px;
+  border-radius: 8px;
+}
+.result-card h3 {
+  margin: 0 0 16px;
+  font-size: 17px;
+}
+.computed-value {
+  font-size: 24px;
+  color: #246648;
+  overflow-wrap: anywhere;
+}
+.execution-details {
+  margin-top: 20px;
+  font-size: 13px;
+}
+.execution-details summary {
+  color: #176f58;
+  cursor: pointer;
+}
+.execution-details dt {
+  margin-top: 12px;
+  font-size: 12px;
+}
+.execution-details dd {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.summary-output > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  border-bottom: 1px solid #e5ece7;
+  padding: 10px 0;
+}
+.summary-output dt,
+.summary-output dd {
+  font-size: 13px;
+}
+.summary-output dd {
+  text-align: right;
+}
+.computation-results,
+.execution-history {
+  margin-bottom: 25px;
+}
+@media (max-width: 900px) {
+  .task-grid,
+  .result-grid {
+    grid-template-columns: 1fr;
+  }
+  .execution-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+@media (max-width: 500px) {
+  .required-inputs {
+    grid-template-columns: 1fr;
+  }
+  .input-overview .panel-heading,
+  .execution-history .panel-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .result-grid {
+    padding: 15px;
+  }
+  .summary-output > div {
+    flex-direction: column;
+    gap: 5px;
+  }
+  .summary-output dd {
+    text-align: left;
+  }
+}
+
+/* Explicit remote reference computation, retaining the local green palette. */
+.remote-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+}
+.remote-task {
+  min-width: 0;
+  padding: 1.5rem;
+}
+.remote-task h3 {
+  margin: 0.6rem 0;
+}
+.remote-task p {
+  margin: 0.8rem 0;
+  line-height: 1.6;
+}
+.remote-selector {
+  display: grid;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+.remote-selector select {
+  width: 100%;
+  border: 1px solid #cadbcf;
+  border-radius: 0.6rem;
+  padding: 0.75rem;
+  background: white;
+  color: #183b29;
+}
+.request-preview {
+  margin: 1rem 0;
+  padding: 1rem;
+  background: #f0f6f1;
+  border-radius: 0.75rem;
+}
+.request-preview pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.8rem;
+}
+.privacy-category {
+  border-left: 3px solid #548465;
+  padding-left: 0.75rem;
+  font-size: 0.85rem;
+}
+.remote-statistics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+  margin: 1rem 0;
+}
+.remote-statistics dt {
+  font-size: 0.8rem;
+  color: #587160;
+}
+.remote-statistics dd {
+  margin: 0.25rem 0 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.remote-result {
+  border-top: 1px solid #d9e5dc;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+}
+@media (max-width: 1000px) {
+  .remote-grid {
+    grid-template-columns: 1fr;
+  }
+}
