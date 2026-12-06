@@ -2,13 +2,13 @@
 
 **Zero-Trust Personal Data Architecture · SNH-WD-03**
 
-A hackathon prototype exploring browser-first handling of personal information. This repository implements **Phases 1–7**: application foundation, in-memory data entry, local preview, backend health checks, browser-side sensitive-data classification, local computation, explicit remote reference benchmarks, deterministic automatic execution decisions, task-specific data minimization, guarded API transmission, production offline caching, optional encrypted local workspaces, and reviewed deferred remote tasks. The project name describes the intended architecture; this phase is not a complete zero-trust security system.
+A hackathon submission for SNH-WD-03 (Web Development) exploring browser-first handling of personal information. The application now supports local, remote and hybrid reference workflows, guarded minimization, offline operation, optional encrypted workspace storage, deferred review and a session Privacy Audit. The project name describes the intended architecture; this is not a complete zero-trust security system.
 
 ## Original problem statement
 
 Traditional web applications often send user data to servers simply because the architecture was designed around centralized processing. Build a web application where sensitive computation happens locally whenever possible, while the server receives only the minimum representation required.
 
-The final application should demonstrate sensitive-data classification, local and remote computation, automatic execution decisions, data minimization, functionality under restricted connectivity, and reconstruction of server-side results without unnecessary raw-data transmission. Sensitive-data classification is implemented locally. Automatic routing is now implemented for registered tasks. Task-specific minimization is implemented. Production offline reload is available after the public application cache is installed. Personalized reconstruction remains future work. Remote benchmarks receive only approved allowlisted categories (selected explicitly or derived locally), never the personal profile. Data entry, classification and local computation work after loading even when the backend is unavailable.
+The final application demonstrates sensitive-data classification, local and remote computation, privacy-aware routing, task-specific minimization, hybrid result reconstruction, restricted-connectivity behavior and transparent session auditing. Production offline reload is available after the public application cache is installed. Remote benchmarks receive only approved allowlisted categories, never the personal profile or local financial outputs. Data entry, classification and local computation work after loading even when the backend is unavailable.
 
 ## Technology stack
 
@@ -148,7 +148,7 @@ For manual browser verification: open developer tools → Network; load the page
 
 ## Upcoming phases
 
-Phases 3 and 4 add local computations and remote reference benchmarks. General data minimization, personalized reconstruction, restricted-connectivity features and privacy auditing remain future work.
+Phases 3 and 4 add local computations and remote reference benchmarks. Later sections document the implemented minimization, hybrid reconstruction, restricted-connectivity and privacy-audit workflows.
 
 ## Current privacy limitations
 
@@ -204,7 +204,7 @@ The centralized registry includes common aliases. Normalization ignores case, sp
 8. Choose the most restrictive supported category among field and pattern evidence. A known critical field stays critical even if its value has an invalid format. Unsupported complex values remain unknown unless a known restrictive field policy applies; nested objects are not recursively scanned.
 9. Produce a result with field key/label, category/level, explanation, detection method, matched rule IDs, masked display value and empty flag. Results do not carry a raw-value property.
 
-Pure functions are `classifyField`, `classifyDataset`, `generateClassificationSummary` and `maskSensitiveValue`. The masking function accepts a category and optional masking kind; classification supplies the selected rule's masking kind. The local computation engine consumes classification metadata; automatic routing remains future work.
+Pure functions are `classifyField`, `classifyDataset`, `generateClassificationSummary` and `maskSensitiveValue`. The masking function accepts a category and optional masking kind; classification supplies the selected rule's masking kind. The local computation engine consumes classification metadata; automatic routing and hybrid execution are implemented in the decision and hybrid engines.
 
 ### Masking and privacy scope
 
@@ -691,7 +691,7 @@ Synthetic references are fictional demonstration data, not population statistics
 
 ## Phase 7 — Offline and restricted connectivity
 
-This section supersedes earlier checkpoints that describe offline reload and encrypted persistence as future work. Phase 7 adds restricted-connectivity operation without changing the six local formulas, six remote contracts, classification policies or transmission guard. Personalized hybrid reconstruction and the comprehensive Privacy Audit remain deferred. The default profile, approvals, results and queues remain in memory; encrypted profile persistence requires explicit opt-in and Save.
+This section supersedes earlier checkpoints that describe offline reload and encrypted persistence as future work. Phase 7 adds restricted-connectivity operation without changing the six local formulas, six remote contracts, classification policies or transmission guard. Personalized hybrid reconstruction and the Privacy Audit are implemented in the final product sections below. The default profile, approvals, results and queues remain in memory; encrypted profile persistence requires explicit opt-in and Save.
 
 ### Implementation map and architecture
 
@@ -735,7 +735,7 @@ Lifecycle: `DEFERRED → READY_FOR_REVIEW → EXECUTING → COMPLETED`, with `BL
 
 ### Verification results — 2026-12-06
 
-Automated verification: **210 frontend tests in 17 files**, **22 backend tests**, ESLint, Ruff, TypeScript checking, production build and whitespace validation passed. The 16 new frontend tests cover measured connectivity/backoff, cache policy/versioning, metadata-only deferral and current-input guarded replay, real AES-GCM/PBKDF2 round trips/tampering, workspace opt-in/lock/delete and pending-unlock invalidation. Existing test coverage remains present. The production build emits a 353.26 kB application JS bundle (108.55 kB gzip), 25.55 kB CSS and 11.30 kB Worker. The existing Starlette/httpx deprecation warning does not fail backend tests.
+Automated verification: **226 frontend tests in 19 files**, **22 backend tests**, ESLint, Ruff, TypeScript checking, production build and whitespace validation passed. The final frontend tests cover hybrid orchestration and reconstruction, approval and stale-result handling, sanitized audit counters and filters, navigation cleanup, measured connectivity/backoff, cache policy/versioning, metadata-only deferral, real AES-GCM/PBKDF2 round trips/tampering, workspace opt-in/lock/delete and pending-unlock invalidation. Existing test coverage remains present. The production build emits a 373.62 kB application JS bundle (114.01 kB gzip), 28.91 kB CSS and 11.30 kB Worker. The existing Starlette/httpx deprecation warning does not fail backend tests.
 
 Actual isolated headless Google Chrome production verification used real Service Workers, CacheStorage, IndexedDB, computation Workers and FastAPI, without API mocks:
 
@@ -784,4 +784,4 @@ backend/.venv/bin/ruff check backend
 git diff --check
 ```
 
-Phase 7 preserves the earlier privacy limits: derived categories may remain sensitive, synthetic benchmarks are not population statistics, and client-side validation cannot establish a trustworthy client against malicious code. No raw-profile network transmission, automatic deferred transmission, persistent consent, external APIs, reconstruction or comprehensive audit page was added.
+The final product preserves the earlier privacy limits: derived categories may remain sensitive, synthetic benchmarks are not population statistics, and client-side validation cannot establish a trustworthy client against malicious code. No raw-profile network transmission, automatic deferred transmission, persistent consent or external API was added. Hybrid reconstruction and Privacy Audit metadata remain browser-local and session-scoped.

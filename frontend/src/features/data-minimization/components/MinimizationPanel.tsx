@@ -1,3 +1,4 @@
+import { auditStore } from "../../privacy-audit/auditStore";
 import { DeferTaskButton } from "../../offline/DeferTaskButton";
 import { deferredTasks } from "../../offline/deferredTaskManager";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -232,6 +233,17 @@ export function MinimizationPanel({
           className="button primary"
           disabled={!plan || running}
           onClick={() => {
+            auditStore.record("transformed", {
+              taskId,
+              location: "LOCAL",
+              fields: plan!.sourceFields,
+              categories: plan!.lineage.flatMap((l) => l.sourceCategories),
+              transformation:
+                plan!.lineage[0]?.transformationId ?? "field_exclusion",
+              policy: plan!.version,
+              excluded: metrics?.excluded,
+              transformed: metrics?.derived,
+            });
             setGenerated(plan!.revision);
             setApproval(null);
             setExecution(undefined);

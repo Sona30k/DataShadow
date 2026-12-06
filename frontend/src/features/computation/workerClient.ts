@@ -1,3 +1,4 @@
+import { auditStore } from "../privacy-audit/auditStore";
 import { executeLocal, failedResult } from "./localExecutor";
 import { classifyField } from "../classification/classifier";
 import { isTaskId, taskRegistry } from "./taskRegistry";
@@ -97,6 +98,12 @@ export class LocalWorkerClient {
     const validated = validateInput(taskId, input);
     if (!validated.ok)
       return Promise.resolve(failedResult(taskId, validated.error));
+    const auditEpoch = auditStore.epoch();
+    auditStore.record("localSelected", {
+      taskId,
+      location: "LOCAL",
+      fields: [...taskRegistry[taskId].requiredFields],
+    });
     const sensitivity = taskRegistry[taskId].requiredFields.map((field) => {
       const classification = classifyField(field, input[field]);
       return {
@@ -124,6 +131,20 @@ export class LocalWorkerClient {
           worker.terminate();
         }
         result.metadata.inputSensitivity = sensitivity;
+        if (result.status === "completed")
+          auditStore.record(
+            "localCompleted",
+            {
+              taskId,
+              location: "LOCAL",
+              fields: result.metadata.inputFields,
+              categories: result.metadata.inputSensitivity.map(
+                (i) => i.category,
+              ),
+              durationMs: result.metadata.durationMs ?? undefined,
+            },
+            auditEpoch,
+          );
         resolve(result);
       };
       const cancel = () =>

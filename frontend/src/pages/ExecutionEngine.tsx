@@ -24,7 +24,9 @@ export function ExecutionEngine({
   engine,
   openInput,
   decisions,
+  openInsights,
 }: {
+  openInsights?: () => void;
   decisions: ReturnType<typeof useDecisionHistory>;
   data: PersonalData;
   engine: ReturnType<typeof useLocalComputations>;
@@ -49,7 +51,6 @@ export function ExecutionEngine({
             authorized tasks can be deferred for fresh review.
           </p>
         </div>
-        <span className="phase-tag">Phase 7 · Offline connectivity</span>
       </div>
       <div
         className="execution-toolbar"
@@ -90,6 +91,20 @@ export function ExecutionEngine({
           Data Minimization
         </button>
       </div>
+      {openInsights && (
+        <section className="panel hybrid-entry">
+          <div>
+            <h2>Composite execution · HYBRID</h2>
+            <p>
+              Local financial calculations + minimized remote references +
+              browser-side reconstruction.
+            </p>
+          </div>
+          <button className="button secondary" onClick={openInsights}>
+            Open Personalized Insights
+          </button>
+        </section>
+      )}
       {mode === "minimization" ? (
         <MinimizationPanel
           profile={{ ...data }}
@@ -217,10 +232,10 @@ export function ExecutionEngine({
         onClear={engine.clearHistory}
       />
       <p className="muted">
-        Web Workers demonstrate execution outside the UI thread for future
-        heavier tasks. These lightweight calculations have no claimed worker
-        speed advantage. Remote tasks use separate explicit requests; offline
-        reload requires successful production application cache installation.
+        Web Workers demonstrate execution outside the UI thread for heavier
+        tasks. These lightweight calculations have no claimed worker speed
+        advantage. Remote tasks use separate explicit requests; offline reload
+        requires successful production application cache installation.
       </p>
     </>
   );

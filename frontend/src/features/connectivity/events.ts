@@ -1,3 +1,4 @@
+import { auditStore, type AuditKind } from "../privacy-audit/auditStore";
 import { useSyncExternalStore } from "react";
 export type SessionEventKind =
   | "Connection lost"
@@ -25,6 +26,17 @@ export const sessionEvents = {
     };
   },
   record: (kind: SessionEventKind, taskId?: string) => {
+    const mapping: Record<SessionEventKind, AuditKind> = {
+      "Connection lost": "lost",
+      "Connection restored": "restored",
+      "Backend unavailable": "unavailable",
+      "Health check failure": "healthFailed",
+      "Remote task deferred": "deferred",
+      "Deferred task reviewed": "reviewed",
+      "Deferred task executed": "deferredCompleted",
+      "Deferred task cancelled": "deferredCancelled",
+    };
+    auditStore.record(mapping[kind], { taskId });
     events = [
       {
         id: crypto.randomUUID(),

@@ -1,3 +1,4 @@
+import { HybridPanel } from "../hybrid/HybridPanel";
 import { useEffect, useState } from "react";
 import { useConnectivity } from "../connectivity/useConnectivity";
 import { deferredTasks, useDeferredTasks } from "./deferredTaskManager";
@@ -82,12 +83,21 @@ export function DeferredTaskPanel({
             Generate a new proposal, review the exact body and give fresh
             approval. Execution still requires confirmed backend reachability.
           </p>
-          <MinimizationPanel
-            key={`${selected.id}-${review!.revision}`}
-            profile={profile}
-            fixedTask={selected.taskId}
-            deferredId={selected.id}
-          />
+          {selected.hybridId ? (
+            <HybridPanel
+              key={`${selected.id}-${review!.revision}`}
+              profile={profile}
+              fixedWorkflow={selected.hybridId}
+              deferredId={selected.id}
+            />
+          ) : (
+            <MinimizationPanel
+              key={`${selected.id}-${review!.revision}`}
+              profile={profile}
+              fixedTask={selected.taskId}
+              deferredId={selected.id}
+            />
+          )}
         </div>
       )}
     </section>

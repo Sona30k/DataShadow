@@ -1,17 +1,18 @@
-import { useActivity } from "../features/network-activity/activityStore";
-import { transformationRegistry } from "../features/data-minimization/transformationRegistry";
 import {
-  FileInput,
-  Database,
-  Laptop,
-  Server,
+  ArrowUpRight,
   ShieldCheck,
-  RefreshCw,
+  Cpu,
+  Tags,
+  SlidersHorizontal,
+  ChartNoAxesCombined,
+  WifiOff,
+  ClipboardCheck,
 } from "lucide-react";
+import { useActivity } from "../features/network-activity/activityStore";
 import { useBackendHealth } from "../hooks/useBackendHealth";
-import { MemoryNotice } from "../components/MemoryNotice";
-import { remoteTaskIds } from "../features/computation/remoteTaskRegistry";
 import { tasks } from "../features/computation/taskRegistry";
+import { remoteTaskIds } from "../features/computation/remoteTaskRegistry";
+import { workflows } from "../features/hybrid/hybridEngine";
 export function Overview({
   openInput,
   openClassification,
@@ -19,6 +20,7 @@ export function Overview({
   executedCount,
   decisionCount,
   openExecution,
+  navigate,
 }: {
   openInput: () => void;
   openClassification: () => void;
@@ -26,192 +28,167 @@ export function Overview({
   executedCount: number;
   decisionCount: number;
   openExecution: () => void;
+  navigate: (page: string) => void;
 }) {
-  const activity = useActivity();
-  const { status, retry } = useBackendHealth();
+  const activity = useActivity(),
+    health = useBackendHealth();
+  const cards = [
+    {
+      name: "Sensitive Data Classification",
+      text: "Inspect field sensitivity and masked values without sending your profile.",
+      icon: Tags,
+      action: openClassification,
+    },
+    {
+      name: "Privacy-Aware Execution",
+      text: "Choose a task. Local capabilities and registered server resources determine its route.",
+      icon: Cpu,
+      action: openExecution,
+    },
+    {
+      name: "Data Minimization",
+      text: "Review the exact outgoing representation before it reaches the guard.",
+      icon: SlidersHorizontal,
+      action: openExecution,
+    },
+    {
+      name: "Personalized Insights",
+      text: "Compare local calculations with synthetic reference statistics.",
+      icon: ChartNoAxesCombined,
+      action: () => navigate("Personalized Insights"),
+    },
+    {
+      name: "Offline Workspace",
+      text: "Keep local tools available and optionally save an encrypted workspace.",
+      icon: WifiOff,
+      action: () => navigate("Local Workspace"),
+    },
+    {
+      name: "Privacy Audit",
+      text: "Inspect sanitized decisions, transmission counts and measured activity.",
+      icon: ClipboardCheck,
+      action: () => navigate("Privacy Audit"),
+    },
+  ];
   return (
     <>
       <div className="page-heading">
         <div>
-          <span className="eyebrow">YOUR WORKSPACE</span>
+          <span className="eyebrow">YOUR PRIVATE WORKSPACE</span>
           <h1>Overview</h1>
-          <p>Less data shared. More control by design.</p>
         </div>
-        <span className="phase-tag">Phase 7 · Offline connectivity</span>
+        <ShieldCheck size={28} />
       </div>
-      <section className="hero">
+      <section className="hero product-hero">
         <div>
-          <span className="eyebrow">BROWSER-FIRST BY DESIGN</span>
+          <span className="eyebrow">DATASHADOW</span>
           <h2>
             Your information.
             <br />
             On your side.
           </h2>
           <p>
-            Explore the foundation of a personal data architecture that starts
-            with keeping your information close.
+            A browser-first workspace that processes sensitive information
+            locally and shares only what is necessary.
           </p>
-          <button className="button primary" onClick={openInput}>
-            Open data input
-          </button>
-        </div>
-        <div
-          className="architecture"
-          aria-label="Browser-side classification and local computation retain profile data. Explicit restricted task requests access backend reference computations."
-        >
-          <div className="browser-node">
-            <Laptop size={30} />
-            <strong>Your browser</strong>
-            <span>
-              Classifier → Automatic Decision Engine → Local Computation or Data
-              Minimization
-            </span>
-            <span className="node-tag">
-              Connectivity manager · Public application cache · Optional
-              encrypted storage
-            </span>
-          </div>
-          <div className="health-line">
-            <span>Data Minimization → Transmission Guard → Backend</span>
-            <div />
-          </div>
-          <div className="server-node">
-            <Server size={26} />
-            <strong>Backend</strong>
-            <span>Synthetic reference computation</span>
+          <div className="execution-toolbar">
+            <button className="button primary" onClick={openInput}>
+              Open data input
+            </button>
+            <a className="button secondary" href="#privacy-architecture">
+              Explore privacy architecture
+            </a>
           </div>
         </div>
-      </section>
-      <MemoryNotice />
-      <section className="panel offline-readiness">
-        <h2>Phase 7: Offline and Restricted Connectivity available</h2>
-        <p>
-          Public application caching, optional encrypted workspace and reviewed
-          deferred tasks. Readiness is measured below.
-        </p>
-      </section>
-      <section className="panel phase-progress">
-        <div>
-          <h2>Phase 1: Foundation complete</h2>
-          <p>Phase 2: Sensitive Data Classification completed</p>
-          <p>
-            <strong>{classifiedCount} currently classified fields</strong> ·
-            Browser-side classification{" "}
-            {classifiedCount ? "up to date" : "ready — awaiting profile data"}.
-          </p>
-        </div>
-        <button className="button primary" onClick={openClassification}>
-          Open classification
-        </button>
-      </section>
-      <section className="panel phase-progress">
-        <div>
-          <h2>Phase 3: Local Computation completed</h2>
-          <p>
-            Phase 5: Automatic Execution Decisions completed · {decisionCount}{" "}
-            decisions this session
-          </p>
-          <p>
-            Phase 4: Remote Computation completed · {remoteTaskIds.length}{" "}
-            registered remote tasks
-          </p>
-          <p>
-            {tasks.length} registered local tasks · {executedCount} task
-            executions this session
-          </p>
-          <p>
-            Manual local runs only; automatic runs appear in decision history.
-            Completed, unavailable and computation-error runs count; validation
-            failures and cancellations do not.
-          </p>
-        </div>
-        <button className="button primary" onClick={openExecution}>
-          Open Execution Engine
-        </button>
-      </section>
-      <section className="panel">
-        <h2>Phase 6: Data Minimization completed</h2>
-        <p>
-          {Object.keys(transformationRegistry).length} registered
-          transformations · {activity.initiated} session API requests ·{" "}
-          {activity.blocked} blocked transmission attempts
-        </p>
-        <p>
-          Derived categories remain personal or sensitive. Only reviewed,
-          approved task-specific requests pass the Transmission Guard.
-        </p>
-      </section>
-      <div className="overview-grid">
-        <section className="panel status-card">
-          <div className="card-icon">
-            <Server size={21} />
-          </div>
-          <h2>Backend connection</h2>
-          <div role="status" className={`connection ${status}`}>
-            <span />
-            {status === "checking"
-              ? "Checking connection"
-              : status === "available"
-                ? "Backend available"
-                : "Backend unavailable"}
-          </div>
-          <p>
-            {status === "unavailable"
-              ? "Start the local API and try again. Data input remains fully usable."
-              : "A read-only service check. No personal information is included."}
-          </p>
-          <button
-            className="button secondary"
-            disabled={status === "checking"}
-            onClick={retry}
-          >
-            <RefreshCw size={15} />
-            Check again
-          </button>
-        </section>
-        <section className="panel status-card">
-          <div className="card-icon">
-            <Database size={21} />
-          </div>
-          <h2>Storage approach</h2>
-          <strong className="card-value">Session memory</strong>
-          <p>
-            Input defaults to React memory. Local Workspace offers explicitly
-            enabled encrypted device storage.
-          </p>
-          <span className="small-label">Cleared on page refresh</span>
-        </section>
-        <section className="panel status-card">
-          <div className="card-icon">
-            <ShieldCheck size={21} />
-          </div>
-          <h2>Current boundaries</h2>
-          <strong className="card-value">
-            Privacy-aware routing available
+        <div className="hero-note">
+          <ShieldCheck size={42} />
+          <strong>
+            Private by location.
+            <br />
+            Intentional by request.
           </strong>
           <p>
-            Personalized result reconstruction and comprehensive privacy
-            auditing remain future work.
-          </p>
-          <span className="small-label">Use synthetic information</span>
-        </section>
-      </div>
-      <section className="panel next-section">
-        <div>
-          <span className="eyebrow">START EXPLORING</span>
-          <h2>Meet your local workspace</h2>
-          <p>
-            Load a synthetic profile, make edits, and see your information
-            update instantly.
+            Your profile stays here. Remote benchmarks receive only registered
+            task parameters.
           </p>
         </div>
-        <button
-          className="icon-button"
-          aria-label="Open data input workspace"
-          onClick={openInput}
-        >
-          <FileInput />
-        </button>
+      </section>
+      <section className="workspace-summary" aria-label="Workspace summary">
+        {[
+          ["Classified fields", classifiedCount],
+          ["Local computations", tasks.length],
+          ["Remote computations", remoteTaskIds.length],
+          ["Personalized workflows", Object.keys(workflows).length],
+          ["Blocked attempts", activity.blocked],
+        ].map(([name, value]) => (
+          <div key={name}>
+            <strong>{value}</strong>
+            <span>{name}</span>
+          </div>
+        ))}
+        <div>
+          <strong className="summary-connectivity" role="status">
+            {health.status === "available"
+              ? "Backend available"
+              : health.status === "checking"
+                ? "Checking connection"
+                : "Backend unavailable"}
+          </strong>
+          <span>Measured backend availability</span>
+        </div>
+      </section>
+      <p className="muted">{executedCount} task executions this session in manual local mode · {decisionCount} decisions this session in the automatic engine. Completed local and remote totals appear in Privacy Audit.</p>
+      <div className="capability-grid">
+        {cards.map(({ name, text, icon: Icon, action }) => (
+          <button
+            className="panel capability-card"
+            key={name}
+            onClick={action}
+            aria-label={`Explore ${name}`}
+          >
+            <Icon size={24} />
+            <h2>{name}</h2>
+            <p>{text}</p>
+            <ArrowUpRight size={19} />
+          </button>
+        ))}
+      </div>
+      <section className="panel architecture-map" id="privacy-architecture">
+        <h2>Privacy architecture</h2>
+        <div className="boundary browser-boundary">
+          <h3>Private browser environment</h3>
+          <p className="architecture-flow">
+            User data → Sensitive Data Classifier → Automatic Decision Engine
+          </p>
+          <div className="architecture-paths">
+            <div>
+              <strong>Local path</strong>
+              <p>Local Computation → Browser-Side Result</p>
+            </div>
+            <div>
+              <strong>Remote preparation</strong>
+              <p>
+                Data Minimization → Explicit Approval where required →
+                Transmission Guard
+              </p>
+            </div>
+          </div>
+        </div>
+        <div className="boundary server-boundary">
+          <h3>Server boundary · minimized requests only</h3>
+          <p>
+            FastAPI → Server-Owned Synthetic Reference Dataset → validated
+            reference statistics
+          </p>
+        </div>
+        <div className="boundary browser-boundary">
+          <h3>Back in your browser</h3>
+          <p>Browser-Side Result Reconstruction → Personalized Insights</p>
+        </div>
+        <p className="muted">
+          Supporting modules: Connectivity Manager · Offline Cache · Optional
+          Encrypted Local Workspace · Privacy Audit
+        </p>
       </section>
     </>
   );

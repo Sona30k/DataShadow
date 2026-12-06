@@ -28,7 +28,6 @@ export function DataClassification({
           <h1>Data Classification</h1>
           <p>Sensitive-data detection, entirely inside your browser.</p>
         </div>
-        <span className="phase-tag">Phase 2 · Local processing</span>
       </div>
       <div className="memory-notice">
         <ShieldCheck size={23} />

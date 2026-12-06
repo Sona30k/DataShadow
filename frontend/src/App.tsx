@@ -1,3 +1,6 @@
+import { HybridPanel } from "./features/hybrid/HybridPanel";
+import { PrivacyAudit } from "./features/privacy-audit/PrivacyAudit";
+import { auditStore } from "./features/privacy-audit/auditStore";
 import { WorkspaceStorageContext } from "./features/local-storage/WorkspaceStorageContext";
 import { useWorkspace } from "./features/local-storage/useWorkspace";
 import { WorkspaceControls } from "./features/local-storage/WorkspaceControls";
@@ -7,7 +10,7 @@ import { DeferredTaskPanel } from "./features/offline/DeferredTaskPanel";
 import { deferredTasks } from "./features/offline/deferredTaskManager";
 import { NetworkActivity } from "./features/network-activity/NetworkActivity";
 import { useDecisionHistory } from "./features/decision-engine/decisionHistory";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import {
   Shield,
   LayoutDashboard,
@@ -19,7 +22,6 @@ import {
   LockKeyhole,
   Menu,
   X,
-  Construction,
 } from "lucide-react";
 import { DataInput } from "./pages/DataInput";
 import { Overview } from "./pages/Overview";
@@ -33,6 +35,7 @@ const navigation = [
   { name: "Data Input", icon: FileInput },
   { name: "Data Classification", icon: Tags },
   { name: "Execution Engine", icon: Cpu },
+  { name: "Personalized Insights", icon: Cpu },
   { name: "Network Activity", icon: Activity },
   { name: "Local Workspace", icon: LockKeyhole },
   { name: "Deferred Tasks", icon: Activity },
@@ -44,6 +47,19 @@ export default function App() {
   const decisions = useDecisionHistory();
   const engine = useLocalComputations(data);
   const results = useMemo(() => classifyDataset(data), [data]);
+  const lastClassified = useRef("");
+  useEffect(() => {
+    const signature = JSON.stringify(data);
+    if (signature === lastClassified.current) return;
+    lastClassified.current = signature;
+    const populated = results.filter((r) => !r.isEmpty);
+    if (populated.length)
+      auditStore.record("classified", {
+        location: "LOCAL",
+        fields: populated.map((r) => r.fieldKey),
+        categories: populated.map((r) => r.category),
+      });
+  }, [data, results]);
   const connectivity = useConnectivityLabel();
   useEffect(() => {
     if (connectivity.backend === "available") deferredTasks.recovered();
@@ -106,24 +122,21 @@ export default function App() {
                 >
                   <Icon size={19} />
                   <span>{name}</span>
-                  {name === "Privacy Audit" && (
-                    <span className="soon">Soon</span>
-                  )}
                 </button>
               ))}
             </nav>
             <div className="sidebar-bottom">
               <div className="local-mark">
                 <LockKeyhole size={17} />
-                Local-first foundation
+                Browser-first workspace
               </div>
               <p>
                 Built around your privacy.
                 <br />
-                One intentional step at a time.
+                Your data, under your control.
               </p>
               <div className="version">
-                SNH-WD-03 <span>v0.7.0</span>
+                SNH-WD-03 <span>v1.0.0</span>
               </div>
             </div>
           </div>
@@ -139,6 +152,7 @@ export default function App() {
             {page === "Overview" ? (
               <>
                 <Overview
+                  navigate={setPage}
                   openInput={() => setPage("Data Input")}
                   openClassification={() => setPage("Data Classification")}
                   classifiedCount={results.length}
@@ -161,7 +175,10 @@ export default function App() {
                 engine={engine}
                 decisions={decisions}
                 openInput={() => setPage("Data Input")}
+                openInsights={() => setPage("Personalized Insights")}
               />
+            ) : page === "Personalized Insights" ? (
+              <HybridPanel profile={{ ...data }} />
             ) : page === "Local Workspace" ? (
               <WorkspaceControls workspace={workspace} />
             ) : page === "Deferred Tasks" ? (
@@ -169,32 +186,11 @@ export default function App() {
             ) : page === "Network Activity" ? (
               <NetworkActivity />
             ) : (
-              <>
-                <div className="page-heading">
-                  <div>
-                    <span className="eyebrow">UPCOMING PHASE</span>
-                    <h1>{page}</h1>
-                  </div>
-                </div>
-                <section className="panel coming-soon">
-                  <Construction size={38} />
-                  <h2>Thoughtfully planned. Coming next.</h2>
-                  <p>
-                    {page} will be implemented in a future phase. No analysis or
-                    processing is performed here yet.
-                  </p>
-                  <button
-                    className="button secondary"
-                    onClick={() => setPage("Overview")}
-                  >
-                    Back to overview
-                  </button>
-                </section>
-              </>
+              <PrivacyAudit storageMode={workspace.mode} />
             )}
             <footer className="page-footer">
               <span>DataShadow · Built for a more private web</span>
-              <span>Phase 7 / Offline connectivity</span>
+              <span>Browser-first · Minimal disclosure</span>
             </footer>
           </main>
         </div>

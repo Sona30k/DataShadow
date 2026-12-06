@@ -1,3 +1,4 @@
+import { auditStore } from "../features/privacy-audit/auditStore";
 import {
   isRemoteCatalog,
   isRemoteResult,
@@ -26,6 +27,7 @@ export function recordBlocked(request: GuardRequest) {
     (Object.keys(safeEndpoints) as (keyof typeof safeEndpoints)[]).find(
       (k) => safeEndpoints[k] === request.endpoint,
     ) ?? "unregistered";
+  auditStore.record("blocked", { guard: "blocked" });
   activityStore.start({
     id: crypto.randomUUID(),
     endpoint,
@@ -53,6 +55,23 @@ export async function controlledRequest(
   const validation = recordBlocked(request);
   if (!validation.ok) throw new ApiFailure("BLOCKED", validation.reason);
   if (signal?.aborted) throw new Error("Request cancelled.");
+  const auditEpoch = auditStore.epoch();
+  if (validation.endpointId === "execute") {
+    const meta = {
+      taskId: validation.taskId,
+      location: "REMOTE" as const,
+      policy: request.plan?.version,
+      fields: request.plan?.sourceFields,
+    };
+    auditStore.record("remoteSelected", meta);
+    if (request.approval) auditStore.record("approved", meta);
+    auditStore.record("permitted", {
+      ...meta,
+      guard: "permitted",
+      approved: !!request.approval,
+      bytes: new TextEncoder().encode(validation.body ?? "").byteLength,
+    });
+  }
   const id = crypto.randomUUID(),
     start = performance.now();
   activityStore.start({
@@ -120,6 +139,21 @@ export async function controlledRequest(
       );
     if (signal?.aborted) throw new Error("Request cancelled.");
     const durationMs = performance.now() - start;
+    if (
+      validation.endpointId === "execute" &&
+      isRemoteResult(data, validation.taskId!) &&
+      data.status === "completed"
+    )
+      auditStore.record(
+        "remoteCompleted",
+        {
+          taskId: validation.taskId,
+          location: "REMOTE",
+          durationMs,
+          datasetVersion: data.dataset.version,
+        },
+        auditEpoch,
+      );
     activityStore.finish(id, {
       status: "completed",
       httpStatus,

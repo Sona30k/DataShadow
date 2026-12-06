@@ -129,7 +129,7 @@ export const transformationRegistry: Record<string, Transformation> =
         sensitivity: "SENSITIVE",
         validation: "Existing local amount and ratio validation.",
         explanation:
-          "Existing Phase 3 calculation; sensitive output stays local. No remote policy permits ratios.",
+          "Existing local calculation; sensitive output stays local. No remote policy permits ratios.",
         tasks: [],
         transform: (s: Record<string, unknown>) => ratio(s, savings),
       })),

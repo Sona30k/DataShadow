@@ -25,7 +25,6 @@ export function DataInput({
           <h1>Data input</h1>
           <p>A small starting point. A more private way forward.</p>
         </div>
-        <span className="phase-tag">Phase 4 · Browser-only profile</span>
       </div>
       <MemoryNotice />
       <div className="input-layout">

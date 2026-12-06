@@ -1,3 +1,4 @@
+import type { HybridId } from "../hybrid/hybridEngine";
 import { useSyncExternalStore } from "react";
 import type { RemoteTaskId } from "../computation/remoteTypes";
 import { remoteTaskRegistry } from "../computation/remoteTaskRegistry";
@@ -22,6 +23,7 @@ export type DeferredStatus =
   | "CANCELLED";
 export interface DeferredTask {
   id: string;
+  hybridId?: HybridId;
   taskId: RemoteTaskId;
   name: string;
   createdAt: string;
@@ -76,13 +78,19 @@ export const deferredTasks = {
       listeners.delete(fn);
     };
   },
-  defer(snapshot: ExecutionSnapshot, result: OrchestratedExecution) {
+  defer(
+    snapshot: ExecutionSnapshot,
+    result: OrchestratedExecution,
+    hybridId?: HybridId,
+  ) {
     if (!mayDefer(snapshot, result))
       throw Error("Only authorized unavailable tasks may be deferred.");
     const taskId = snapshot.taskId as RemoteTaskId;
     const existing = entries.find(
       (e) =>
-        e.taskId === taskId && !["COMPLETED", "CANCELLED"].includes(e.status),
+        e.taskId === taskId &&
+        e.hybridId === hybridId &&
+        !["COMPLETED", "CANCELLED"].includes(e.status),
     );
     if (existing) return existing.id;
     if (entries.length >= 50)
@@ -90,6 +98,7 @@ export const deferredTasks = {
     const entry: DeferredTask = {
       id: crypto.randomUUID(),
       taskId,
+      ...(hybridId ? { hybridId } : {}),
       name: remoteTaskRegistry[taskId].name,
       createdAt: new Date().toISOString(),
       status: "DEFERRED",
