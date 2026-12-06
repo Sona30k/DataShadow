@@ -216,9 +216,16 @@ backend/app/data/        synthetic reference datasets
 
 Load Sample Data → inspect classification → run a local computation → open Execution Engine → prepare and approve the income-band plan → inspect the minimized POST in Network Activity → view browser-reconstructed Personalized Insights → stop the API for local/offline behavior → review Privacy Audit.
 
-## Deployment status
+## Deploy to Render
 
-No deployment configuration or public URL is present in the repository. The project currently supports local development and production preview. A production deployment should set the frontend API URL, configure exact HTTPS CORS origins, and serve the Service Worker from the frontend origin.
+The repository includes [`render.yaml`](render.yaml), which defines two services:
+
+- `datashadow-api`: Python web service running FastAPI on Render's `$PORT`, with `/api/health` as its health check.
+- `datashadow-web`: Vite static site published from `frontend/dist`, with an SPA rewrite to `/index.html`.
+
+To deploy, open Render, choose **New → Blueprint**, connect this repository, and select `main`. Render wires the public API URL into `VITE_API_BASE_URL` at the frontend build and restricts `FRONTEND_ORIGINS` to the deployed frontend URL. No secrets are required. The generated `onrender.com` URLs become available after the first sync; no public deployment URL is committed here.
+
+For a custom domain, update the frontend and API origins in Render and redeploy so the built `VITE_API_BASE_URL` and backend CORS policy match the final HTTPS origins.
 
 ## Limitations
 
