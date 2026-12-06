@@ -1,3 +1,6 @@
+import { MinimizationPanel } from "../features/data-minimization/components/MinimizationPanel";
+import { AutomaticExecutionPanel } from "../features/decision-engine/components/AutomaticExecutionPanel";
+import type { useDecisionHistory } from "../features/decision-engine/decisionHistory";
 import { useEffect, useState } from "react";
 import { RemoteComputationPanel } from "../features/computation/components/RemoteComputationPanel";
 import { Cpu } from "lucide-react";
@@ -20,12 +23,16 @@ export function ExecutionEngine({
   data,
   engine,
   openInput,
+  decisions,
 }: {
+  decisions: ReturnType<typeof useDecisionHistory>;
   data: PersonalData;
   engine: ReturnType<typeof useLocalComputations>;
   openInput: () => void;
 }) {
-  const [mode, setMode] = useState<"local" | "remote">("local");
+  const [mode, setMode] = useState<
+    "automatic" | "local" | "remote" | "minimization"
+  >("automatic");
   const [selected, setSelected] = useState<TaskId>("monthlySavings");
   const task = taskRegistry[selected];
   const cancel = engine.cancelPending;
@@ -36,15 +43,29 @@ export function ExecutionEngine({
         <div>
           <span className="eyebrow">COMPUTE WHERE YOUR DATA LIVES</span>
           <h1>Execution Engine</h1>
-          <p>Perform sensitive computations directly inside your browser.</p>
+          <p>
+            Local tasks work offline after loading or successful cache
+            installation. Remote tasks require the backend; unavailable
+            authorized tasks can be deferred for fresh review.
+          </p>
         </div>
-        <span className="phase-tag">Phase 4 · Explicit execution</span>
+        <span className="phase-tag">Phase 7 · Offline connectivity</span>
       </div>
       <div
         className="execution-toolbar"
         role="group"
         aria-label="Execution location"
       >
+        <button
+          className={`button ${mode === "automatic" ? "primary" : "secondary"}`}
+          aria-pressed={mode === "automatic"}
+          onClick={() => {
+            engine.cancelPending();
+            setMode("automatic");
+          }}
+        >
+          Automatic Execution
+        </button>
         <button
           className={`button ${mode === "local" ? "primary" : "secondary"}`}
           aria-pressed={mode === "local"}
@@ -62,9 +83,32 @@ export function ExecutionEngine({
         >
           Remote Computation
         </button>
+        <button
+          className="button secondary"
+          onClick={() => setMode("minimization")}
+        >
+          Data Minimization
+        </button>
       </div>
-      {mode === "remote" ? (
-        <RemoteComputationPanel onHistory={engine.addHistory} />
+      {mode === "minimization" ? (
+        <MinimizationPanel
+          profile={{ ...data }}
+          onExecution={(result) => decisions.record(result.decision, result)}
+        />
+      ) : mode === "automatic" ? (
+        <AutomaticExecutionPanel
+          profile={{ ...data }}
+          localInputs={{
+            monthlyIncome: data.monthlyIncome,
+            monthlyExpenses: data.monthlyExpenses,
+          }}
+          history={decisions}
+        />
+      ) : mode === "remote" ? (
+        <RemoteComputationPanel
+          profile={{ ...data }}
+          onHistory={engine.addHistory}
+        />
       ) : (
         <>
           <div className="memory-notice">
@@ -176,7 +220,7 @@ export function ExecutionEngine({
         Web Workers demonstrate execution outside the UI thread for future
         heavier tasks. These lightweight calculations have no claimed worker
         speed advantage. Remote tasks use separate explicit requests; offline
-        reload remains future work.
+        reload requires successful production application cache installation.
       </p>
     </>
   );

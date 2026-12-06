@@ -17,10 +17,15 @@ async function setup() {
   const user = userEvent.setup();
   render(<App />);
   await screen.findByText("Backend unavailable");
-  const navigate = async (name: string) =>
-    user.click(
+  const navigate = async (name: string) => {
+    await user.click(
       within(screen.getByRole("navigation")).getByRole("button", { name }),
     );
+    if (name === "Execution Engine")
+      await user.click(
+        screen.getByRole("button", { name: "Local Computation" }),
+      );
+  };
   await navigate("Data Input");
   await user.click(screen.getByRole("button", { name: "Load Sample Data" }));
   await navigate("Execution Engine");

@@ -1,4 +1,9 @@
-import { baseUrl } from "../../services/api";
+import {
+  controlledRequest,
+  ApiFailure,
+  recordBlocked,
+} from "../../services/controlledApi";
+import type { TransmissionPlan } from "../data-minimization/minimizationEngine";
 import {
   isRemoteCatalog,
   isRemoteResult,
@@ -8,6 +13,7 @@ import type { RemoteExecution, RemoteTaskId } from "./remoteTypes";
 export class RemoteFailure extends Error {
   constructor(
     public code:
+      | "BLOCKED"
       | "NETWORK"
       | "TIMEOUT"
       | "CANCELLED"
@@ -23,6 +29,8 @@ async function request(
   body: string | undefined,
   signal?: AbortSignal,
   timeoutMs = 8000,
+  approval?: string | null,
+  plan?: TransmissionPlan,
 ) {
   const controller = new AbortController();
   let timedOut = false;
@@ -33,39 +41,17 @@ async function request(
     timedOut = true;
     controller.abort();
   }, timeoutMs);
-  const start = performance.now();
   try {
-    const response = await fetch(`${baseUrl}/api/computations/remote/${path}`, {
-      method: body === undefined ? "GET" : "POST",
-      ...(body === undefined
-        ? {}
-        : { headers: { "Content-Type": "application/json" }, body }),
-      signal: controller.signal,
-      credentials: "omit",
-      cache: "no-store",
-      referrerPolicy: "no-referrer",
-    });
-    if (!response.ok)
-      throw new RemoteFailure(
-        "HTTP",
-        `Backend request failed (HTTP ${response.status}).`,
-      );
-    const raw = await response.text();
-    if (controller.signal.aborted) throw new Error("Aborted");
-    let data: unknown;
-    try {
-      data = JSON.parse(raw);
-    } catch {
-      throw new RemoteFailure(
-        "INVALID_RESPONSE",
-        "Invalid response from backend.",
-      );
-    }
-    return {
-      data,
-      responseBytes: new TextEncoder().encode(raw).byteLength,
-      clientDurationMs: performance.now() - start,
-    };
+    return await controlledRequest(
+      {
+        endpoint: `/api/computations/remote/${path}`,
+        method: body === undefined ? "GET" : "POST",
+        body,
+        approval,
+        plan,
+      },
+      controller.signal,
+    );
   } catch (error) {
     if (timedOut)
       throw new RemoteFailure(
@@ -74,6 +60,8 @@ async function request(
       );
     if (controller.signal.aborted)
       throw new RemoteFailure("CANCELLED", "Remote request cancelled.");
+    if (error instanceof ApiFailure)
+      throw new RemoteFailure(error.code, error.message);
     if (error instanceof RemoteFailure) throw error;
     throw new RemoteFailure(
       "NETWORK",
@@ -98,9 +86,31 @@ export async function executeRemote(
   parameters: unknown,
   signal?: AbortSignal,
   timeoutMs?: number,
+  approval?: string | null,
+  plan?: TransmissionPlan,
 ): Promise<RemoteExecution> {
-  const preview = previewRequest(taskId, parameters);
-  const response = await request("execute", preview.body, signal, timeoutMs);
+  let preview: ReturnType<typeof previewRequest>;
+  try {
+    preview = previewRequest(taskId, parameters);
+  } catch {
+    recordBlocked({
+      endpoint: "/api/computations/remote/execute",
+      method: "POST",
+      body: "{}",
+    });
+    throw new RemoteFailure(
+      "BLOCKED",
+      "Request does not satisfy the registered contract.",
+    );
+  }
+  const response = await request(
+    "execute",
+    preview.body,
+    signal,
+    timeoutMs,
+    approval,
+    plan,
+  );
   if (!isRemoteResult(response.data, taskId))
     throw new RemoteFailure(
       "INVALID_RESPONSE",

@@ -2,7 +2,9 @@ export type RemoteTaskId =
   | "savings_benchmark"
   | "expense_benchmark"
   | "occupation_benchmark"
-  | "regional_benchmark";
+  | "regional_benchmark"
+  | "income_band_benchmark"
+  | "age_group_benchmark";
 export type OccupationCategory =
   | "student"
   | "salaried"
@@ -13,7 +15,19 @@ export type RegionCategory =
   | "demo_south"
   | "demo_east"
   | "demo_west";
+export type IncomeBand =
+  | "below_2000"
+  | "2000_4000"
+  | "4000_6000"
+  | "6000_10000"
+  | "10000_plus";
+export type AgeGroup = "under_18" | "18_25" | "26_40" | "41_60" | "61_plus";
 export type RemotePayload =
+  | {
+      task_id: "income_band_benchmark";
+      parameters: { income_band: IncomeBand };
+    }
+  | { task_id: "age_group_benchmark"; parameters: { age_group: AgeGroup } }
   | {
       task_id: "savings_benchmark" | "expense_benchmark";
       parameters: Record<string, never>;
@@ -86,7 +100,10 @@ export type RemoteResult = RemoteMetadata &
         error: null;
       }
     | {
-        task_id: "occupation_benchmark";
+        task_id:
+          | "occupation_benchmark"
+          | "income_band_benchmark"
+          | "age_group_benchmark";
         status: "completed";
         output: OccupationOutput;
         error: null;

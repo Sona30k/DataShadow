@@ -39,10 +39,16 @@ class ComputationTests(unittest.TestCase):
                 self.assertEqual(response.status_code, 200)
                 result = RemoteResult.model_validate(response.json())
                 self.assertEqual(result.status, "completed")
-                self.assertEqual(result.sample_size, 12 if params else 48)
+                self.assertEqual(
+                    result.sample_size,
+                    20 if task.dataset_id == "synthetic-transform-v2" else 12 if params else 48,
+                )
                 self.assertGreaterEqual(result.server_duration_ms, 0)
                 self.assertTrue(result.timestamp)
-                self.assertEqual(result.dataset.version, "1.0.0")
+                self.assertEqual(
+                    result.dataset.version,
+                    "2.0.0" if task.dataset_id == "synthetic-transform-v2" else "1.0.0",
+                )
 
     def test_mean_median_quartiles(self):
         result = benchmarks.statistics([10, 20, 30, 40], "percent")

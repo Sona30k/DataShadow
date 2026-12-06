@@ -6,7 +6,9 @@ from typing import Callable
 from pydantic import BaseModel
 
 from app.schemas.computations import (
+    AgeGroupRequest,
     ExpenseRequest,
+    IncomeBandRequest,
     OccupationOutput,
     OccupationRequest,
     RateOutput,
@@ -69,11 +71,30 @@ REGISTRY = {
         "region",
         {"region_category": ["demo_north", "demo_south", "demo_east", "demo_west"]},
     ),
+    "income_band_benchmark": RegisteredTask(
+        "Income Band Benchmark",
+        "Synthetic savings and expense ratios by income band.",
+        IncomeBandRequest,
+        benchmarks.occupation,
+        OccupationOutput,
+        "occupation",
+        {"income_band": ["below_2000", "2000_4000", "4000_6000", "6000_10000", "10000_plus"]},
+        "synthetic-transform-v2",
+    ),
+    "age_group_benchmark": RegisteredTask(
+        "Age Group Benchmark",
+        "Synthetic savings and expense ratios by age group.",
+        AgeGroupRequest,
+        benchmarks.occupation,
+        OccupationOutput,
+        "occupation",
+        {"age_group": ["under_18", "18_25", "26_40", "41_60", "61_plus"]},
+        "synthetic-transform-v2",
+    ),
 }
 
 
 def catalog():
-    dataset, _ = benchmarks.load_dataset()
     return [
         TaskDefinition(
             task_id=task_id,
@@ -82,7 +103,7 @@ def catalog():
             reason="Requires the server-owned synthetic reference dataset, which is not bundled in the frontend.",
             parameters=task.parameters,
             output_schema=task.output_kind,
-            dataset=dataset,
+            dataset=benchmarks.load_dataset(task.dataset_id)[0],
         )
         for task_id, task in REGISTRY.items()
     ]
@@ -91,7 +112,7 @@ def catalog():
 def execute(request):
     start = perf_counter()
     task = REGISTRY[request.task_id]
-    dataset, records = benchmarks.load_dataset()
+    dataset, records = benchmarks.load_dataset(task.dataset_id)
     if dataset.id != task.dataset_id:
         raise ValueError("Reference dataset mismatch")
     parameters = request.parameters.model_dump()

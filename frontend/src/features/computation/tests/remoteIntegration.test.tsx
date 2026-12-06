@@ -37,6 +37,7 @@ async function setup() {
   await navigate("Data Input");
   await user.click(screen.getByRole("button", { name: "Load Sample Data" }));
   await navigate("Execution Engine");
+  await user.click(screen.getByRole("button", { name: "Local Computation" }));
   return { user, fetch, navigate };
 }
 test("local tasks stay separate; remote previews match requests, selectors exclude profile and history has metadata only", async () => {
@@ -49,9 +50,7 @@ test("local tasks stay separate; remote previews match requests, selectors exclu
   expect(
     fetch.mock.calls.filter(([url]) => String(url).includes("/computations/")),
   ).toHaveLength(0);
-  await user.click(
-    screen.getByRole("button", { name: "Remote Computation" }),
-  );
+  await user.click(screen.getByRole("button", { name: "Remote Computation" }));
   await screen.findByText("Backend catalog available.");
   expect(
     (screen.getByLabelText("Occupation category") as HTMLSelectElement).value,
@@ -73,7 +72,10 @@ test("local tasks stay separate; remote previews match requests, selectors exclu
     ],
   ]) {
     const card = within(screen.getByRole("article", { name }));
-    if (label) await user.selectOptions(card.getByLabelText(label), category);
+    if (label) {
+      await user.selectOptions(card.getByLabelText(label), category);
+      await user.click(card.getByRole("checkbox"));
+    }
     const preview = card.getByText((text) =>
       text.startsWith('{"task_id":'),
     ).textContent;
@@ -108,9 +110,7 @@ test("local tasks stay separate; remote previews match requests, selectors exclu
   expect(storage).not.toHaveBeenCalled();
   await user.click(screen.getByRole("button", { name: "Clear History" }));
   expect(screen.getByText("No execution history.")).toBeTruthy();
-  await user.click(
-    screen.getByRole("button", { name: "Local Computation" }),
-  );
+  await user.click(screen.getByRole("button", { name: "Local Computation" }));
   expect(screen.getAllByText("2,200.00 CU").length).toBeGreaterThan(0);
   await navigate("Data Input");
   expect(
@@ -123,9 +123,7 @@ test("backend failure preserves local results and personal inputs; retry is user
     screen.getByRole("button", { name: "Run Computation: Monthly Savings" }),
   );
   await screen.findByText("2,200.00 CU");
-  await user.click(
-    screen.getByRole("button", { name: "Remote Computation" }),
-  );
+  await user.click(screen.getByRole("button", { name: "Remote Computation" }));
   await screen.findByText("Backend catalog available.");
   fetch.mockRejectedValue(new Error("offline private detail"));
   const card = within(
@@ -145,9 +143,7 @@ test("backend failure preserves local results and personal inputs; retry is user
   fetch.mockResolvedValue(response(result()));
   await user.click(card.getByRole("button", { name: "Retry" }));
   await card.findByText("Backend result · completed");
-  await user.click(
-    screen.getByRole("button", { name: "Local Computation" }),
-  );
+  await user.click(screen.getByRole("button", { name: "Local Computation" }));
   expect(screen.getAllByText("2,200.00 CU").length).toBeGreaterThan(0);
 });
 test("category changes discard stale responses and unmount aborts outstanding request", async () => {
@@ -170,6 +166,7 @@ test("category changes discard stale responses and unmount aborts outstanding re
     screen.getByLabelText("Occupation category"),
     "student",
   );
+  await user.click(screen.getByRole("checkbox"));
   await user.click(
     screen.getByRole("button", { name: "Run Remote Computation" }),
   );
@@ -177,6 +174,7 @@ test("category changes discard stale responses and unmount aborts outstanding re
     screen.getByLabelText("Occupation category"),
     "salaried",
   );
+  await user.click(screen.getByRole("checkbox"));
   expect(deferred[0].signal?.aborted).toBe(true);
   await user.click(
     screen.getByRole("button", { name: "Run Remote Computation" }),

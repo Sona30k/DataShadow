@@ -13,8 +13,13 @@ from app.schemas.computations import (
 DATASET_PATH = Path(__file__).resolve().parents[1] / "data" / "reference_dataset.json"
 
 
-def load_dataset():
-    data = json.loads(DATASET_PATH.read_text())
+def load_dataset(dataset_id="synthetic-finance-v1"):
+    paths = {
+        "synthetic-finance-v1": DATASET_PATH,
+        "synthetic-transform-v2": DATASET_PATH.with_name("transformation_dataset.json"),
+    }
+    path = paths[dataset_id]
+    data = json.loads(path.read_text())
     return DatasetInfo.model_validate(data["metadata"]), data["records"]
 
 

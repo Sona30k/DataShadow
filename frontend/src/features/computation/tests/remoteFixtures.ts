@@ -32,32 +32,35 @@ export function result(task_id: RemoteTaskId = "savings_benchmark") {
     task_id,
     status: "completed",
     location: "REMOTE",
-    output:
-      task_id === "occupation_benchmark"
+    output: [
+      "occupation_benchmark",
+      "income_band_benchmark",
+      "age_group_benchmark",
+    ].includes(task_id)
+      ? {
+          kind: "occupation",
+          savings_rate: statistics,
+          expense_ratio: statistics,
+        }
+      : task_id === "regional_benchmark"
         ? {
-            kind: "occupation",
-            savings_rate: statistics,
-            expense_ratio: statistics,
-          }
-        : task_id === "regional_benchmark"
-          ? {
-              kind: "region",
-              monthly_expenses: { ...statistics, unit: "CU" },
-              mean_expense_breakdown_cu: {
-                housing: 10,
-                food: 5,
-                transport: 5,
-                other: 5,
-              },
-            }
-          : {
-              kind: "rate",
-              metric:
-                task_id === "savings_benchmark"
-                  ? "savings_rate"
-                  : "expense_ratio",
-              statistics,
+            kind: "region",
+            monthly_expenses: { ...statistics, unit: "CU" },
+            mean_expense_breakdown_cu: {
+              housing: 10,
+              food: 5,
+              transport: 5,
+              other: 5,
             },
+          }
+        : {
+            kind: "rate",
+            metric:
+              task_id === "savings_benchmark"
+                ? "savings_rate"
+                : "expense_ratio",
+            statistics,
+          },
     error: null,
     server_duration_ms: 0.125,
     timestamp: "2026-12-03T10:00:00Z",

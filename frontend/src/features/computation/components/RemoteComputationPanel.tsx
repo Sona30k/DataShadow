@@ -1,3 +1,4 @@
+import { MinimizationPanel } from "../../data-minimization/components/MinimizationPanel";
 import { useEffect, useState } from "react";
 import { fetchRemoteCatalog, RemoteFailure } from "../remoteExecutor";
 import { remoteTaskIds } from "../remoteTaskRegistry";
@@ -5,7 +6,9 @@ import type { RemoteHistoryEntry, RemoteTask } from "../remoteTypes";
 import { RemoteTaskCard } from "./RemoteTaskCard";
 export function RemoteComputationPanel({
   onHistory,
+  profile = {},
 }: {
+  profile?: Record<string, unknown>;
   onHistory: (entry: RemoteHistoryEntry) => void;
 }) {
   const [catalog, setCatalog] = useState<RemoteTask[]>([]);
@@ -13,6 +16,11 @@ export function RemoteComputationPanel({
   const [attempt, setAttempt] = useState(0);
   const [loading, setLoading] = useState(true);
   useEffect(() => {
+    if (!navigator.onLine) {
+      setLoading(false);
+      setError("Offline: catalog unavailable. Local tasks remain usable.");
+      return;
+    }
     const controller = new AbortController();
     let active = true;
     setLoading(true);
@@ -59,14 +67,37 @@ export function RemoteComputationPanel({
         Refresh catalog
       </button>
       <div className="remote-grid">
-        {remoteTaskIds.map((taskId) => (
-          <RemoteTaskCard
-            key={taskId}
-            taskId={taskId}
-            catalog={catalog.find((task) => task.task_id === taskId)}
-            onHistory={onHistory}
-          />
-        ))}
+        {remoteTaskIds.map((taskId) =>
+          taskId === "income_band_benchmark" ||
+          taskId === "age_group_benchmark" ? (
+            <MinimizationPanel
+              key={taskId}
+              fixedTask={taskId}
+              profile={profile}
+              onExecution={(result) => {
+                if (result.remote)
+                  onHistory({
+                    id: crypto.randomUUID(),
+                    taskId,
+                    timestamp: result.remote.result.timestamp,
+                    location: "REMOTE",
+                    method: "HTTP",
+                    durationMs: result.remote.result.server_duration_ms,
+                    clientDurationMs: result.remote.clientDurationMs,
+                    requestBytes: result.remote.requestBytes,
+                    status: result.remote.result.status,
+                  });
+              }}
+            />
+          ) : (
+            <RemoteTaskCard
+              key={taskId}
+              taskId={taskId}
+              catalog={catalog.find((task) => task.task_id === taskId)}
+              onHistory={onHistory}
+            />
+          ),
+        )}
       </div>
     </section>
   );

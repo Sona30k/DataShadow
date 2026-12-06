@@ -1,3 +1,5 @@
+import { useActivity } from "../features/network-activity/activityStore";
+import { transformationRegistry } from "../features/data-minimization/transformationRegistry";
 import {
   FileInput,
   Database,
@@ -15,14 +17,17 @@ export function Overview({
   openClassification,
   classifiedCount,
   executedCount,
+  decisionCount,
   openExecution,
 }: {
   openInput: () => void;
   openClassification: () => void;
   classifiedCount: number;
   executedCount: number;
+  decisionCount: number;
   openExecution: () => void;
 }) {
+  const activity = useActivity();
   const { status, retry } = useBackendHealth();
   return (
     <>
@@ -32,7 +37,7 @@ export function Overview({
           <h1>Overview</h1>
           <p>Less data shared. More control by design.</p>
         </div>
-        <span className="phase-tag">Phase 4 · Remote computation</span>
+        <span className="phase-tag">Phase 7 · Offline connectivity</span>
       </div>
       <section className="hero">
         <div>
@@ -57,11 +62,17 @@ export function Overview({
           <div className="browser-node">
             <Laptop size={30} />
             <strong>Your browser</strong>
-            <span>Form · classification · computation</span>
-            <span className="node-tag">Memory only</span>
+            <span>
+              Classifier → Automatic Decision Engine → Local Computation or Data
+              Minimization
+            </span>
+            <span className="node-tag">
+              Connectivity manager · Public application cache · Optional
+              encrypted storage
+            </span>
           </div>
           <div className="health-line">
-            <span>Restricted task requests + health</span>
+            <span>Data Minimization → Transmission Guard → Backend</span>
             <div />
           </div>
           <div className="server-node">
@@ -72,6 +83,13 @@ export function Overview({
         </div>
       </section>
       <MemoryNotice />
+      <section className="panel offline-readiness">
+        <h2>Phase 7: Offline and Restricted Connectivity available</h2>
+        <p>
+          Public application caching, optional encrypted workspace and reviewed
+          deferred tasks. Readiness is measured below.
+        </p>
+      </section>
       <section className="panel phase-progress">
         <div>
           <h2>Phase 1: Foundation complete</h2>
@@ -90,7 +108,11 @@ export function Overview({
         <div>
           <h2>Phase 3: Local Computation completed</h2>
           <p>
-            Phase 4: Remote Computation available · {remoteTaskIds.length}{" "}
+            Phase 5: Automatic Execution Decisions completed · {decisionCount}{" "}
+            decisions this session
+          </p>
+          <p>
+            Phase 4: Remote Computation completed · {remoteTaskIds.length}{" "}
             registered remote tasks
           </p>
           <p>
@@ -98,6 +120,7 @@ export function Overview({
             executions this session
           </p>
           <p>
+            Manual local runs only; automatic runs appear in decision history.
             Completed, unavailable and computation-error runs count; validation
             failures and cancellations do not.
           </p>
@@ -105,6 +128,18 @@ export function Overview({
         <button className="button primary" onClick={openExecution}>
           Open Execution Engine
         </button>
+      </section>
+      <section className="panel">
+        <h2>Phase 6: Data Minimization completed</h2>
+        <p>
+          {Object.keys(transformationRegistry).length} registered
+          transformations · {activity.initiated} session API requests ·{" "}
+          {activity.blocked} blocked transmission attempts
+        </p>
+        <p>
+          Derived categories remain personal or sensitive. Only reviewed,
+          approved task-specific requests pass the Transmission Guard.
+        </p>
       </section>
       <div className="overview-grid">
         <section className="panel status-card">
@@ -141,8 +176,8 @@ export function Overview({
           <h2>Storage approach</h2>
           <strong className="card-value">Session memory</strong>
           <p>
-            Input lives in React state. No database, browser storage, or
-            persistent data records.
+            Input defaults to React memory. Local Workspace offers explicitly
+            enabled encrypted device storage.
           </p>
           <span className="small-label">Cleared on page refresh</span>
         </section>
@@ -151,10 +186,12 @@ export function Overview({
             <ShieldCheck size={21} />
           </div>
           <h2>Current boundaries</h2>
-          <strong className="card-value">Local computation available</strong>
+          <strong className="card-value">
+            Privacy-aware routing available
+          </strong>
           <p>
-            Automatic execution decisions, general data minimization, network
-            activity, encryption and privacy auditing remain future work.
+            Personalized result reconstruction and comprehensive privacy
+            auditing remain future work.
           </p>
           <span className="small-label">Use synthetic information</span>
         </section>

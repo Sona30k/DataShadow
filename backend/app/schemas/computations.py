@@ -5,7 +5,12 @@ from pydantic import BaseModel, ConfigDict, Field
 Occupation = Literal["student", "salaried", "self_employed", "other"]
 Region = Literal["demo_north", "demo_south", "demo_east", "demo_west"]
 TaskId = Literal[
-    "savings_benchmark", "expense_benchmark", "occupation_benchmark", "regional_benchmark"
+    "savings_benchmark",
+    "expense_benchmark",
+    "occupation_benchmark",
+    "regional_benchmark",
+    "income_band_benchmark",
+    "age_group_benchmark",
 ]
 
 
@@ -45,8 +50,35 @@ class RegionRequest(StrictModel):
     parameters: RegionParameters
 
 
+IncomeBand = Literal["below_2000", "2000_4000", "4000_6000", "6000_10000", "10000_plus"]
+AgeGroup = Literal["under_18", "18_25", "26_40", "41_60", "61_plus"]
+
+
+class IncomeBandParameters(StrictModel):
+    income_band: IncomeBand
+
+
+class AgeGroupParameters(StrictModel):
+    age_group: AgeGroup
+
+
+class IncomeBandRequest(StrictModel):
+    task_id: Literal["income_band_benchmark"]
+    parameters: IncomeBandParameters
+
+
+class AgeGroupRequest(StrictModel):
+    task_id: Literal["age_group_benchmark"]
+    parameters: AgeGroupParameters
+
+
 RemoteRequest = Annotated[
-    SavingsRequest | ExpenseRequest | OccupationRequest | RegionRequest,
+    SavingsRequest
+    | ExpenseRequest
+    | OccupationRequest
+    | RegionRequest
+    | IncomeBandRequest
+    | AgeGroupRequest,
     Field(discriminator="task_id"),
 ]
 

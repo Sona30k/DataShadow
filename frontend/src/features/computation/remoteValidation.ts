@@ -109,7 +109,13 @@ export function isRemoteResult(
         (taskId === "savings_benchmark" ? "savings_rate" : "expense_ratio") &&
       stats(o.statistics, "percent")
     );
-  if (taskId === "occupation_benchmark")
+  if (
+    [
+      "occupation_benchmark",
+      "income_band_benchmark",
+      "age_group_benchmark",
+    ].includes(taskId)
+  )
     return (
       exact(o, ["kind", "savings_rate", "expense_ratio"]) &&
       o.kind === "occupation" &&

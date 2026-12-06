@@ -1,3 +1,6 @@
+import { minimize } from "../../data-minimization/minimizationEngine";
+import { approvalBinding } from "../../transmission-guard/transmissionGuard";
+import { approvalKey } from "../../decision-engine/approval";
 import { afterEach, expect, test, vi } from "vitest";
 import {
   buildRemotePayload,
@@ -63,16 +66,32 @@ test("retrieves and validates complete catalog", async () => {
 test.each(remoteTaskIds)(
   "executes %s with exact preview, result schema and measured metadata",
   async (taskId) => {
+    const plan =
+      taskId === "income_band_benchmark" || taskId === "age_group_benchmark"
+        ? minimize(taskId, () =>
+            taskId === "income_band_benchmark" ? "5000" : "22",
+          )
+        : undefined;
     const parameters =
-      taskId === "occupation_benchmark"
+      plan?.parameters ??
+      (taskId === "occupation_benchmark"
         ? { occupation_category: "student" }
         : taskId === "regional_benchmark"
           ? { region_category: "demo_north" }
-          : {};
+          : {});
     const fetch = vi
       .spyOn(globalThis, "fetch")
       .mockResolvedValue(response(result(taskId)));
-    const execution = await executeRemote(taskId, parameters);
+    const execution = await executeRemote(
+      taskId,
+      parameters,
+      undefined,
+      undefined,
+      plan
+        ? approvalBinding(plan.body, plan.revision)
+        : approvalKey(taskId, parameters),
+      plan,
+    );
     const preview = previewRequest(taskId, parameters);
     expect(fetch.mock.calls[0][1]?.body).toBe(preview.body);
     expect(fetch.mock.calls[0][0]).not.toContain("?");

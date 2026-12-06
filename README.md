@@ -2,13 +2,13 @@
 
 **Zero-Trust Personal Data Architecture · SNH-WD-03**
 
-A hackathon prototype exploring browser-first handling of personal information. This repository implements **Phases 1–4**: application foundation, in-memory data entry, local preview, backend health checks, browser-side sensitive-data classification, local computation, and explicit remote reference benchmarks. The project name describes the intended architecture; this phase is not a complete zero-trust security system.
+A hackathon prototype exploring browser-first handling of personal information. This repository implements **Phases 1–7**: application foundation, in-memory data entry, local preview, backend health checks, browser-side sensitive-data classification, local computation, explicit remote reference benchmarks, deterministic automatic execution decisions, task-specific data minimization, guarded API transmission, production offline caching, optional encrypted local workspaces, and reviewed deferred remote tasks. The project name describes the intended architecture; this phase is not a complete zero-trust security system.
 
 ## Original problem statement
 
 Traditional web applications often send user data to servers simply because the architecture was designed around centralized processing. Build a web application where sensitive computation happens locally whenever possible, while the server receives only the minimum representation required.
 
-The final application should demonstrate sensitive-data classification, local and remote computation, automatic execution decisions, data minimization, functionality under restricted connectivity, and reconstruction of server-side results without unnecessary raw-data transmission. Sensitive-data classification is implemented locally. Automatic routing, general minimization, reconstruction and offline reload remain future work. Remote benchmarks use separate user-selected categories, never the personal profile. Data entry, classification and local computation work after loading even when the backend is unavailable.
+The final application should demonstrate sensitive-data classification, local and remote computation, automatic execution decisions, data minimization, functionality under restricted connectivity, and reconstruction of server-side results without unnecessary raw-data transmission. Sensitive-data classification is implemented locally. Automatic routing is now implemented for registered tasks. Task-specific minimization is implemented. Production offline reload is available after the public application cache is installed. Personalized reconstruction remains future work. Remote benchmarks receive only approved allowlisted categories (selected explicitly or derived locally), never the personal profile. Data entry, classification and local computation work after loading even when the backend is unavailable.
 
 ## Technology stack
 
@@ -24,7 +24,7 @@ frontend/
     components/             Shared memory notice
     pages/                  Overview, Data Input, Data Classification, Execution Engine
     hooks/                  Backend health lifecycle
-    services/               Read-only API client
+    services/               Central guarded API client and health adapter
     types/                  PersonalData interface
     utils/                  Pure input validation
     features/data-input/    Field definitions and synthetic sample
@@ -148,7 +148,7 @@ For manual browser verification: open developer tools → Network; load the page
 
 ## Upcoming phases
 
-Phases 3 and 4 add local computations and remote reference benchmarks. Automatic execution decisions, general data minimization, personalized reconstruction, restricted-connectivity features and privacy auditing remain future work.
+Phases 3 and 4 add local computations and remote reference benchmarks. General data minimization, personalized reconstruction, restricted-connectivity features and privacy auditing remain future work.
 
 ## Current privacy limitations
 
@@ -408,7 +408,7 @@ Server duration uses `perf_counter()` around dataset loading, filtering, computa
 
 The existing history now supports LOCAL and REMOTE records together, bounded to 50 entries. Remote records include task, method, timestamp, status, server duration when available, client duration and request-body size. They exclude parameters, categories, request bodies and outputs. Clear History clears both locations. Remote results/selectors live in the remote panel and clear when leaving it; history and local results remain in application memory. Refresh clears session state. The Overview session execution count still describes local executions; separate task counts show six local and four remote registrations.
 
-The server receives no Phase 1 raw profile, local financial outputs or classification results. Explicit occupation categories can be sensitive and coarse regions can be personal; they are not anonymous or risk-free. The server also sees ordinary request metadata. These endpoint allowlists reduce exposure but are not a browser-wide transmission firewall. CORS is not authentication. There is no database, persistent sensitive-data storage, encryption, external API, telemetry, automatic routing, transformation/minimization engine or personalized reconstruction in this phase.
+The server receives no Phase 1 raw profile, local financial outputs or classification results. Explicit occupation categories can be sensitive and coarse regions can be personal; they are not anonymous or risk-free. The server also sees ordinary request metadata. These endpoint allowlists reduce exposure but are not a browser-wide transmission firewall. CORS is not authentication. Phase 4 added no database, persistent sensitive-data storage, encryption, external API, telemetry, automatic routing, transformation/minimization engine or personalized reconstruction. Phase 5 routing is documented below.
 
 When FastAPI is unavailable, a loaded frontend retains profile input, classification and local computation. Remote tasks show errors without clearing those local states. Frontend asset availability remains necessary; offline reload and full offline support are not implemented.
 
@@ -435,3 +435,353 @@ Use the existing test/lint/build commands above. If the backend was running with
 - The initial live API check found that the old server process lacked Phase 4 routes; restarting the backend loaded them successfully. A temporary usage-limit approval block was resolved after its reported reset time. Chrome tab attachment remained unavailable in this desktop runtime, so live UI checks used the in-app browser.
 - Actual browser POST-body inspection and browser response-body comparison were not completed. Exact preview/body equality and raw-profile exclusion were verified in mocked fetch tests and source review, not by a live browser Network capture. Server access-log observation during a local Run All showed only a health GET and no computation endpoint requests; access logs do not inspect request bodies. The earlier Phase 3 capture is historical evidence, not verification of Phase 4 traffic.
 - No browser-wide packet capture was performed. Follow the manual steps above for independent live POST-body and response inspection. The existing Starlette TestClient deprecation warning remains; tests pass.
+
+
+## Phase 5: Automatic Execution Decision Engine
+
+Automatic Execution is the recommended default in Execution Engine. It adapts all six local tasks and four remote tasks from their existing registries, evaluates deterministic browser-side rules and delegates to the existing executors. No formulas or backend handlers were duplicated; no backend changes or dependencies were needed. This is rule-based routing, not machine learning or a complete privacy firewall.
+
+### Capability model and source organization
+
+`frontend/src/features/decision-engine/` contains:
+
+- `types.ts`: capabilities, connectivity, sanitized field metadata, privacy constraints, reason codes, traces, decisions, execution snapshots and history records.
+- `capabilityRegistry.ts`: adapters over existing local and remote registries. Descriptors expose implementations, required fields, supported locations, worker/main-thread support, server resources and permitted parameter names. Current tasks have one location each; the capability type and policy support future tasks with both locations, preferring local when no server resource is required.
+- `decisionPolicy.ts`: pure deterministic policy, independent of React, clocks, network and raw inputs.
+- `decisionEngine.ts`: converts selected inputs into availability/classification metadata, checks remote contracts, then wraps the policy result with a UUID, timestamp and measured decision duration.
+- `approval.ts`: exact task/payload approval matching in memory. Approval payloads are never copied to decision metadata or history.
+- `executionOrchestrator.ts`: reevaluation, fresh bodyless backend health check when remote execution is otherwise permitted, and dispatch through existing local/remote executors.
+- `decisionHistory.ts`: last 50 production decisions and a cumulative session count, owned by App.
+- `components/`: automatic workflow, environment status, decision explanations/trace, and isolated simulator.
+
+Execution Engine, Overview, App, manual remote category controls and styles were extended. Existing manual tests now select their respective manual section and explicitly approve category transmission. All previous test cases remain.
+
+### Policy order and outcomes
+
+1. **A — Registered task:** unsupported IDs produce BLOCKED. Arbitrary code, expressions and URLs are not accepted. Unsupported caller-provided IDs are not echoed in metadata.
+2. **B — Requirements:** missing or invalid required inputs produce UNAVAILABLE. Values are not included in explanations. Local validation/classification uses only required financial fields; remote selectors use separate allowlisted categories.
+3. **C — Prefer local:** if a registered local implementation can satisfy the task without a server resource, select local processing. SENSITIVE, CRITICAL and UNKNOWN inputs may be processed locally. They are not transmission permissions.
+4. **D — Local method:** prefer detected Web Worker support, otherwise use available main-thread fallback. If neither is supported, return UNAVAILABLE. A local failure does not authorize a remote fallback. Worker initialization may fall back locally as in Phase 3; the result/history records the actual method separately from the proposed method.
+5. **E — Server resources:** a server-dependent task requires a registered remote implementation. Synthetic reference benchmarks have no invented local replacement.
+6. **F — Remote contract:** reuse the existing strict payload builder. Unknown or unauthorized fields, extra nested data and unsupported values cause BLOCKED. Unknown classification of a proposed remote field is not treated as safe.
+7. **G — Category approval:** occupation and region requests require explicit approval bound to the exact validated JSON payload, including task ID. Category edits, task changes and leaving the panel clear approval. Switching back to a previously selected value does not restore it. Approval is session memory only. The manual Remote Computation cards enforce this requirement too.
+8. **H — Connectivity:** `navigator.onLine` and online/offline events are advisory. Backend status comes from the existing bodyless health check, with a manual refresh control. Remote execution rechecks health with a four-second timeout immediately before dispatch. A missing/unreachable backend causes UNAVAILABLE; it never fabricates benchmark output.
+9. **I — Final decision:** LOCAL, REMOTE, BLOCKED or UNAVAILABLE, with stable reason codes and a trace of checks actually evaluated. Irrelevant local/remote checks are marked not applicable; short-circuited later rules are not represented as performed.
+
+The pure policy returns identical outcomes, reasons and traces for identical metadata. Decision IDs, timestamps and measured durations intentionally vary. Decision duration uses `performance.now()` and includes browser-side metadata preparation and policy evaluation; it excludes execution and health-request time. No confidence scores are generated.
+
+Examples: valid monthly savings → LOCAL even with the backend unavailable; savings benchmark with reachable backend → REMOTE; a chosen occupation without approval → BLOCKED; approved remote benchmark with unreachable backend → UNAVAILABLE. A task requiring a server resource cannot necessarily run locally when disconnected.
+
+### Orchestration, approvals and state
+
+Evaluate Execution runs the browser-side policy without a computation API request. Opening Automatic Execution may independently perform a bodyless health check. Execute Automatically reads current context and reevaluates instead of using an old decision as authorization. For a permitted remote route, it checks health, reads context again, revalidates approval/parameters, then constructs the exact allowlisted request. The complete profile is never passed to this service or serialized remotely. Local execution extracts required financial fields again before calling the worker client.
+
+Task/category/approval/input changes and unmounting cancel pending work and invalidate stale UI results. Generation checks reject late responses. Requests retain the existing executor timeout and AbortController handling. Cancellation cannot recall data already sent to the server or guarantee that server work stops. Failures can be retried only by user action; retries reevaluate permissions. Decisions use a snapshot of actual observations, not a promise that a backend or worker cannot fail later.
+
+Local inputs/results remain separate from remote request parameters. Exact approved category values necessarily appear in the request preview, but never in decision traces/history. Decisions carry required field names, classifications, resource names, reason codes, restrictions and permitted parameter names only. History stores decision ID/task/status/time/duration/reasons and actual execution status/method when available, never raw inputs, outputs or request bodies. Clear Decision History clears rows without resetting the cumulative session count; refresh resets both. Automatic results are panel-local and clear on leaving the workflow; manual results retain their prior behavior. The existing manual execution history remains separate from decision history.
+
+### Simulator isolation
+
+Decision Simulator uses synthetic descriptors and metadata with the same pure policy. It has no executor, fetch, profile access, approval binding or production-state override. Settings cover local implementation, worker/main-thread support, backend status, server resources, missing inputs, contract validity, unknown remote data and category approval. Eight named scenarios demonstrate sensitive local routing, local fallback, remote resource needs, unavailable backend, unauthorized parameters, missing inputs, unknown data and local preference for dual-location tasks. Simulator results do not increment production decision counts or enter history.
+
+### Extending the system
+
+Register implementation and input/output contracts in the existing engine first, then extend its capability adapter for new browser/resource requirements or dual-location support. Reuse task-specific validation; do not authorize a generic object payload. Add classification and exact-approval requirements for any new remote parameters. Extend the policy only with documented ordered rules and tests for privacy precedence. New input domains need their own validation instead of financial parsing. Hybrid execution, transformations, minimization and result reconstruction are outside Phase 5.
+
+### Manual Phase 5 demonstration
+
+1. Start frontend and backend with the commands above. Load Sample Data and open Execution Engine → Automatic Execution.
+2. Select Monthly Savings. Evaluate Execution should show LOCAL with SENSITIVE income/expenses metadata. Execute Automatically should show 2,200.00 CU and the actual worker/fallback method.
+3. Select Savings Benchmark. Evaluate should show REMOTE when health is available, without a computation POST. Execute should show mean savings 35.83% from the synthetic reference data.
+4. Select Occupation Benchmark and choose student. Execute without approval should be BLOCKED. Check the explicit approval checkbox, inspect the exact JSON preview, and execute. Student mean savings should be 45.50% over 12 synthetic records.
+5. Change student to salaried. Approval and prior result should clear; executing should be blocked until the new payload is approved. Switching tasks also clears approval. Test the same restriction in the manual Remote Computation section.
+6. Stop FastAPI. Execute a remote task or refresh backend availability: it should become UNAVAILABLE. Local tasks should remain executable with the loaded frontend. Restart FastAPI afterward.
+7. Use Decision Simulator's unauthorized-field and unknown-data scenarios. Both should show BLOCKED without network activity. The dual-location scenario should choose LOCAL. Simulator controls must not change the production selection or approval.
+8. Inspect decision history, actual execution methods and Overview's session decision count. Clear history; no raw values or categories should be recorded.
+9. In browser Network tools, distinguish assets, bodyless health requests, catalog requests and computation POSTs. Compare the approved JSON preview with the POST body. Evaluation, blocked decisions, and simulator actions should create no computation POST. This is not a browser-wide packet capture.
+
+### Phase 5 automated verification
+
+- 132 frontend tests pass across 11 files: all 107 existing cases plus 25 decision-policy, orchestration, approval and UI cases. Coverage includes all requested decision outcomes, sensitive/critical/unknown local processing, dual-location local preference, local fallback, no remote downgrade, fresh state after health checks, blocked/unavailable dispatch prevention, exact approved preview/body matching, cancellation/retry, history and simulator isolation.
+- All 17 unchanged backend tests pass. ESLint, Ruff, TypeScript and production build pass. The existing Starlette TestClient deprecation warning remains.
+- Unit/integration network assertions use mocked fetch and are distinct from the live verification report below.
+
+
+### Phase 5 live browser and network verification
+
+An isolated real headless Google Chrome session exercised the running frontend and FastAPI backend with synthetic data. Browser request/response events were inspected directly; these checks did not mock fetch. This is page-scoped browser inspection, **not browser-wide packet capture**.
+
+- Automatic Monthly Savings selected LOCAL, executed using the real browser executor and returned 2,200.00 CU. No API request occurred during that local execution.
+- Evaluating Savings Benchmark selected REMOTE without a computation POST. Executing sent exactly `{"task_id":"savings_benchmark","parameters":{}}`. It matched the displayed preview byte-for-byte. The actual response and displayed mean both equaled 35.83%.
+- Student Occupation Benchmark was BLOCKED without approval and produced no POST. After approval, the actual body was exactly `{"task_id":"occupation_benchmark","parameters":{"occupation_category":"student"}}`, matching the preview. The actual response and displayed savings mean both equaled 45.50%.
+- Changing student to salaried cleared approval; execution was blocked without another POST. Neither captured POST contained profile data, local results or classifications.
+- The unauthorized-field simulator scenario produced BLOCKED with zero new API requests. Simulator settings did not authorize production execution.
+- After actually stopping FastAPI, automatic Savings Benchmark returned UNAVAILABLE with no computation POST. Automatic Monthly Savings still returned 2,200.00 CU. The backend was restarted afterward and remains running.
+- The browser reported no page JavaScript errors. A 390 px viewport had no horizontal document overflow; desktop and mobile screenshots were inspected. An exact accessible-label mismatch found during initial browser testing was corrected by giving selectors explicit accessible names.
+
+The live capture covered Savings and Occupation automatic requests, not every task/parameter combination, browser extension or transport layer. Existing unit/integration tests cover the other contract and lifecycle cases. Endpoint allowlists and consent checks reduce exposure but do not protect against arbitrary injected scripts, compromised devices or users deliberately modifying the application. No service worker, persistent consent store, general minimization, hybrid reconstruction or Phase 6 feature was added.
+
+## Phase 6 — Data minimization, transformation and transmission guard
+
+Phase 6 adds six registered transformations (including omission), six remote tasks alongside the six existing local tasks, an exact-payload review workflow, and in-memory application API activity. Earlier phase sections above describe their historical checkpoints; this section describes the current API and approval requirements. No authentication, database, service worker, persistent queue, personal-data storage, external API or personalized reconstruction was added.
+
+### Architecture and implementation files
+
+```text
+Sensitive Data Classifier → Automatic Decision Engine
+                           ├─ Local Computation (no API request)
+                           └─ Data Minimization → exact approval → Transmission Guard → Backend
+                                                                      └─ safe activity metadata
+```
+
+New modules:
+
+- `frontend/src/features/data-minimization/transformationRegistry.ts`: pure transformation functions, validation, aliases, output sensitivities, policy version, and value-free lineage.
+- `frontend/src/features/data-minimization/minimizationEngine.ts`: centralized policies derived from existing remote contracts, controlled required-field access, canonical plans and UTF-8 metrics.
+- `frontend/src/features/data-minimization/components/MinimizationPanel.tsx`: review, masked field treatment, metrics, generation, approval and execution. The same component serves the dedicated section and new manual/automatic tasks.
+- `frontend/src/features/transmission-guard/transmissionGuard.ts`: default-deny pure validation and exact approval binding.
+- `frontend/src/features/transmission-guard/TransmissionGuardPlayground.tsx`: nine synthetic examples that call the same policy without executing or recording API requests.
+- `frontend/src/services/controlledApi.ts`: the only application `fetch` call site; fixed endpoint mapping, guard, cancellation, response validation and safe activity updates.
+- `frontend/src/features/network-activity/activityStore.ts` and `NetworkActivity.tsx`: bounded memory history, counters, filters and clearing.
+- `frontend/src/features/data-minimization/tests/`: transformation, guard, orchestrator and UI tests.
+- `backend/app/data/transformation_dataset.json`: separate deterministic synthetic reference dataset, version 2.0.0.
+- `backend/tests/test_transformations.py`: new category aggregates and strict rejection tests.
+
+Modified existing modules: remote task registry/types/validation/executor/cards/panel, decision capability registry/context/orchestrator/approval/automatic UI, health API adapter, App navigation, Execution Engine, Overview, styles, backend schemas/registry/dataset loader, existing catalog/remote tests and this README. Phase 5 changes remain present. No changes were committed or pushed.
+
+### Transformation registry and exact boundaries
+
+| Transformation | Required source | Output / validation | Derived treatment |
+| --- | --- | --- | --- |
+| `age_group` | `age` | Whole age 0–120 inclusive; 0–17 `under_18`, 18–25 `18_25`, 26–40 `26_40`, 41–60 `41_60`, 61–120 `61_plus` | PERSONAL |
+| `income_band` | `monthlyIncome` | Decimal CU: [0,2000) `below_2000`, [2000,4000) `2000_4000`, [4000,6000) `4000_6000`, [6000,10000) `6000_10000`, [10000, supported maximum] `10000_plus` | SENSITIVE |
+| `occupation_group` | `occupation` | Explicit aliases below; unrecognized descriptions require manual category selection and approval | SENSITIVE |
+| `savings_rate` | `monthlyIncome`, `monthlyExpenses` | Existing Phase 3 savings-rate function; zero income unavailable | SENSITIVE, local only |
+| `expense_ratio` | Same | Existing Phase 3 expense-ratio function; zero income unavailable | SENSITIVE, local only |
+| `field_exclusion` | None | Complete omission of unrelated inputs; no outgoing representation | No derived value |
+
+Income lower boundaries are inclusive and upper boundaries exclusive. Band selection compares the exact decimal CU before rounding to cents: 1999.999 is below 2000. The existing amount validator bounds supported magnitude (`MAX_MINOR_UNITS = floor(Number.MAX_SAFE_INTEGER / 12)` after cent conversion), rejects missing, negative, non-finite, non-decimal and unreasonable inputs. Ratios reuse the existing cent rounding and basis-point arithmetic; no duplicate formula and no remote ratio permission exist.
+
+Occupation normalization trims, lowercases, collapses whitespace and treats `_` and `-` as spaces. Supported aliases: student/pupil/undergraduate → student; salaried/employee/software engineer → salaried; self employed/freelancer/entrepreneur → self_employed; other/retired/unemployed → other. These are application demonstration policies, not universal employment classifications. For example, “Product designer” is deliberately ambiguous and requires explicit category selection. Every proposed category still needs review and approval. Cities are never mapped to demonstration regions.
+
+Lineage stores only source field identifiers and classifications, transformation ID, derived field/classification, explanation and version `6.0.0`. Raw source values are not copied into lineage. Classification is resolved through the existing Phase 2 classifier; unknown or critical sources are not accepted for these transformations. The guard checks registered provenance and sensitivity metadata. Bucketing and masking do not guarantee anonymity.
+
+### Task-specific minimization policies
+
+| Remote task | Permitted parameter | Permitted profile source / transformation | Approval |
+| --- | --- | --- | --- |
+| Savings Benchmark | None | None; exclude all fields | No category approval needed |
+| Expense Benchmark | None | None; exclude all fields | No category approval needed |
+| Occupation Benchmark | `occupation_category` from existing four-category allowlist | Optional occupation grouping, or preserved explicit manual selector | Required |
+| Regional Benchmark | `region_category` from existing four demo regions | No profile source; explicit selection only | Required |
+| Income Band Benchmark | `income_band` from the five-band allowlist | Only monthlyIncome → income_band | Required, including source revision |
+| Age Group Benchmark | `age_group` from the five-group allowlist | Only age → age_group | Required, including source revision |
+
+The minimizer receives a controlled field reader and reads only the selected transformation’s required fields. It constructs a fresh allowlisted object and returns a browser-memory plan. Unknown task IDs, parameters and unsupported transformations are rejected. Original data is unchanged. The UI separately reads local profile fields for masked treatment and the hypothetical size comparison; that comparison is never handed to the API client.
+
+### Guard ordering and approval lifecycle
+
+1. Match an exact registered endpoint path; reject arbitrary destinations and query strings.
+2. Operational health/catalog endpoints allow only bodyless GET. Computation allows POST only.
+3. Parse the exact serialized body and require only `task_id` and `parameters`.
+4. Resolve a registered task and validate exact parameter keys, string types and fixed categorical values using the shared remote contract builder.
+5. Require canonical serialization to exactly match the proposed body.
+6. Validate plan task, endpoint and current policy version, and required or optional registered transformation provenance/source categories. Ratios and unrelated fields have no remote permission.
+7. Require approval bound to canonical body, endpoint, policy version and source revision where applicable.
+8. Only after success does the centralized client call `fetch`, using that same body. Validate the returned JSON against the endpoint’s response contract and record metadata.
+
+The original manual cards and automatic execution both use this client, including retries. Manual category approval is now checked inside the executor’s API boundary as well as the UI. A direct category executor call without approval is blocked. New transformed tasks additionally require a valid plan. No production guard-disable setting or generic destination proxy exists. There is no global fetch/XMLHttpRequest monkey patch.
+
+Generation and approval remain in memory. Task/category changes, source changes, regeneration and navigation discard or invalidate approval. A source revision changes even if the derived category stays the same (5000 → 5100). Unrelated profile fields do not authorize new parameters. The orchestrator re-reads current state after its bodyless backend-health check, reevaluates the decision, and the guard validates again immediately before dispatch. Changes cancel pending work and stale results are ignored; cancellation cannot undo bytes already sent. Retries require the current approval. No silent sensitive-request retry exists.
+
+### New API examples and synthetic dataset
+
+Both use `POST /api/computations/remote/execute`:
+
+```json
+{"task_id":"income_band_benchmark","parameters":{"income_band":"4000_6000"}}
+```
+
+```json
+{"task_id":"age_group_benchmark","parameters":{"age_group":"26_40"}}
+```
+
+An illustrative response shape (duration and timestamp below are placeholders; production measures them):
+
+```json
+{
+  "task_id": "income_band_benchmark",
+  "status": "completed",
+  "location": "REMOTE",
+  "output": {
+    "kind": "occupation",
+    "savings_rate": {"mean":43.5,"median":43.5,"q1":39.75,"q3":47.25,"unit":"percent"},
+    "expense_ratio": {"mean":56.5,"median":56.5,"q1":52.75,"q3":60.25,"unit":"percent"}
+  },
+  "error": null,
+  "server_duration_ms": 0.0,
+  "timestamp": "2026-12-05T00:00:00Z",
+  "sample_size": 20,
+  "dataset": {
+    "id": "synthetic-transform-v2",
+    "name": "Synthetic transformation reference",
+    "version": "2.0.0",
+    "provenance": "100 deterministic fictional demonstration records; not population statistics. Five income bands crossed with five age groups and four records per cell.",
+    "synthetic": true
+  }
+}
+```
+
+The new tasks reuse the existing two-statistic response shape (`kind: occupation`) for compatibility, displaying savings-rate and expense-ratio means, medians and quartiles. Statistics are actually calculated from filtered server records, never hardcoded outputs. The new 100-record dataset crosses five income bands × five age groups × four fictional records per cell, giving 20 records per category. Income bases are 1500, 3000, 5000, 8000 and 12000 CU, plus 50 CU per within-cell index; expense fraction is `0.45 + (incomeBandIndex*3 + ageGroupIndex*2 + withinCellIndex)/100`. Ages are representative fictional integers. Existing four benchmarks retain their original 48-record dataset and version 1.0.0. Fewer than four matching records yields `unavailable` with no output.
+
+Strict Pydantic schemas forbid extra keys at both envelope and parameter levels and reject wrong types, raw age/income, identifiers, nested objects and invalid categories. Validation responses remain sanitized; request bodies are not logged. Schemas are defense in depth: they cannot prove a submitted band truthfully represents a user’s original income or age. This is not cryptographic verification or a zero-knowledge proof.
+
+### Comparison metrics and Network Activity
+
+Both comparison envelopes use compact `JSON.stringify({task_id, parameters})`, measured with `TextEncoder` UTF-8 bytes. The hypothetical baseline puts the local profile in `parameters`; only the minimized envelope is eligible for transmission. Counts report populated original fields, populated required source fields, unrelated populated exclusions, and derived parameters. Reduction is `(baselineBytes - minimizedBytes) / baselineBytes * 100`, guarded for a zero baseline; negative reduction is not clamped or mislabeled as a benefit. Empty profiles remain well-defined. Headers, transport overhead and compression are excluded. Byte reduction is not the percentage of sensitive information made anonymous.
+
+Network Activity records the last 100 API events, without raw request/response bodies, values or approval tokens. It shows endpoint/task identifiers, method, timestamp, operational/computation/blocked classification, guard decision, pending/completed/failed/cancelled/blocked status, HTTP status where available, decoded body sizes and measured duration. Responses failing JSON/schema validation count as failed. Rejected attempts never count as initiated requests or sent bytes. Cancelled calls are distinct from failures. Counters last until Clear Activity or reload; clearing also prevents later completion of an older pending request from incrementing freshly reset counters. All history and counters are in browser memory.
+
+“Computation body bytes” means bytes handed to the browser fetch API, not proof of delivery. Failed/cancelled calls may have sent some or all of a body. The view excludes application assets and does not monitor all browser/device traffic or total bandwidth. Health/catalog requests are counted separately by endpoint and have zero request-body bytes. Clear Activity resets history and counters, not the personal form.
+
+### Verification and demonstration
+
+Automated checks on 2026-12-05:
+
+- **194 frontend tests across 13 files**, including all prior phase scenarios, 56 transformation/guard/service tests and 4 new UI integration scenarios. The remote executor parameterized tests now also cover both new tasks.
+- **22 backend tests**, including all prior 17 tests and 5 new tests with subcases for every new category, aggregate results, extra keys, raw values, invalid/nested types, sanitized errors and insufficient groups.
+- ESLint, Ruff, TypeScript, production build and `git diff --check` passed. Build produced a 331.36 kB JavaScript bundle (101.40 kB gzip) and 11.30 kB worker. The existing Starlette/httpx TestClient deprecation warning remains; it does not fail tests.
+- Run from repository root:
+
+```sh
+npm run test --prefix frontend
+npm run lint --prefix frontend
+npm run typecheck --prefix frontend
+npm run build --prefix frontend
+PYTHONPATH=backend backend/.venv/bin/python -m unittest discover -s backend/tests
+backend/.venv/bin/ruff check backend
+git diff --check
+```
+
+Actual isolated headless Chrome verification (no API mocks): sample classification displayed, local savings returned 2200 CU, income-band and age-group POST bodies matched the exact previews above, both returned 20 synthetic records/version 2.0.0 and mean savings 43.50%. Unapproved attempts produced zero computation POSTs. The automatic age and manual income paths also executed successfully; four total computation requests were observed. Source edits required fresh approval, the synthetic playground emitted zero API requests, and activity displayed two blocked attempts separately. With FastAPI stopped, local savings still returned 2200 CU and the approved remote task became UNAVAILABLE without a computation POST. FastAPI was restored. No page JavaScript errors were observed. Final Chrome rechecks passed after guard and styling changes. Both Network Activity and Data Minimization had no document overflow at 390px width; desktop and mobile screenshots were inspected. Same-band changes while the component remains mounted, stale source changes during health checks, guard rejection without `fetch`, retry consent and cancellation are additionally covered by automated tests.
+
+This is page-scoped request/response observation, not browser-wide packet capture. Browser verification sampled the new categories and existing savings computation; exhaustive new category coverage is automated backend testing, not a claim that every combination was manually inspected. Temporary browser report/screenshots were written under `/tmp/datashadow-phase6-*`, not shipped as application data.
+
+Manual demo:
+
+1. Start FastAPI and Vite using the existing setup instructions; open `http://127.0.0.1:5173/`.
+2. **Data Input → Load Sample Data**. Optionally inspect **Data Classification**.
+3. **Execution Engine → Data Minimization → Income Band Benchmark → Generate Minimized Payload**. Review masked rows, 8 excluded fields, SENSITIVE income-band lineage and exact request. Exact income is absent.
+4. Click **Validate and Execute** before approval: BLOCKED, zero computation request. Check **Network Activity** for the blocked attempt. Returning to execution requires regeneration/approval.
+5. Generate again, check **Approve Transmission**, then **Validate and Execute**. Review synthetic results; inspect Chrome DevTools Network if desired. Only task ID and income band are in the POST body.
+6. Choose **Age Group Benchmark**, generate, review and approve. Sample age 29 becomes `26_40`; exact age remains local.
+7. Edit income to 5100 or age to 30 in Data Input, return and regenerate. Prior approval is unavailable even though the category is unchanged.
+8. Test **Automatic Execution** with either new task; test **Remote Computation** with its new task cards. Both reuse the same minimization UI, orchestrator and guard.
+9. In Data Minimization, try Occupation Benchmark with local proposal enabled. The sample “Product designer” is ambiguous: choose a category explicitly, review and approve. Region always requires explicit demo-region selection.
+10. Try the **Transmission Guard Playground** raw-field, invalid-category and stale-approval scenarios. They block locally and create no API activity.
+11. Inspect **Network Activity**, filter blocked/failed/computation/health events and **Clear Activity**. Counts reflect controlled API requests since last clear.
+12. Stop FastAPI. Already-loaded local computation still works; approved remote execution becomes unavailable. Restart FastAPI afterward. Reload while fully offline is still outside this phase.
+
+### Privacy limits and deferred work
+
+Minimizing transmission reduces exposure but does not guarantee anonymity or complete security. Derived bands, age groups, occupation and region can remain identifying or sensitive, especially when combined. The application guard covers application-mediated backend calls only; a malicious script, compromised dependency, extension, device or modified client can bypass application code or fabricate lineage. It is not a browser-wide firewall, an authorization server or a cryptographic attestation. User data and approval are memory-only but not protected from scripts running in the same page. Backend schemas validate format and allowlists, not truthfulness or user consent. Development transport is localhost HTTP; no production transport/security deployment was introduced.
+
+Synthetic references are fictional demonstration data, not population statistics or financial advice. The original user data is never needed by the backend for these tasks. Full offline caching, encrypted persistence, personalized hybrid reconstruction and comprehensive Privacy Audit remain future phases. No Git commit or push is part of Phase 6.
+
+
+## Phase 7 — Offline and restricted connectivity
+
+This section supersedes earlier checkpoints that describe offline reload and encrypted persistence as future work. Phase 7 adds restricted-connectivity operation without changing the six local formulas, six remote contracts, classification policies or transmission guard. Personalized hybrid reconstruction and the comprehensive Privacy Audit remain deferred. The default profile, approvals, results and queues remain in memory; encrypted profile persistence requires explicit opt-in and Save.
+
+### Implementation map and architecture
+
+- `frontend/src/features/connectivity/`: shared health manager, React subscription, separate session events and deterministic connectivity tests. `hooks/useBackendHealth.ts` adapts existing views to this shared manager.
+- `frontend/scripts/offlinePlugin.ts`, `frontend/vite.config.ts`: production build generates a versioned public-resource manifest and `dist/sw.js`. `frontend/package.json` adds the fixed-port preview command.
+- `frontend/src/features/offline/`: cache policy, worker registration/readiness, deferred-task manager, review panel, deferral button and tests.
+- `frontend/src/features/local-storage/`: Web Crypto encryption, IndexedDB ciphertext store, workspace lifecycle/context/UI, actual cryptography tests and UI lifecycle tests.
+- Existing `App.tsx`, Overview, Execution Engine, MemoryNotice, automatic execution/orchestrator, remote task cards, minimization UI, Network Activity and styles integrate those modules. Earlier Phase 5/6 changes remain included. Phase 7 introduces no backend endpoint or persistence change.
+
+The installed Service Worker loads public application code, including the computation Worker. React holds the current profile in memory. Local classification, validation, minimization and computations use local code. Only explicitly saved encrypted profile records enter IndexedDB. Remote execution still goes through current-input evaluation, task-specific minimization, applicable fresh approval, the default-deny Transmission Guard and the controlled API client. There is no background sync or request replay.
+
+### Connectivity detection
+
+One reference-counted manager shares polling among subscribers. States are `CHECKING`, `ONLINE`, `DEGRADED`, `BACKEND_UNAVAILABLE` and `OFFLINE`. Browser online/offline events are advisory; a user-triggered real health check may establish backend reachability despite an offline browser hint. Going offline aborts pending health work and suspends automatic polling. Going online triggers a real bodyless health request.
+
+`GET /api/health` has a 4-second timeout. A successful response taking at least 1500 ms, or success within 60 seconds of a failure, is DEGRADED. Normal polling is every 30 seconds; degraded polling is every 60 seconds. Failures back off from 5 seconds exponentially to 120 seconds. Concurrent checks coalesce, elapsed time is measured with `performance.now()`, and stale completions are ignored. Overview exposes the actual latest check, duration and an explicit Check connectivity action. These signals describe this backend, not universal Internet reachability or predictive monitoring.
+
+Connection and deferred-task events have a separate bounded, in-memory history of 100 events. They never inflate API request/byte counters. Operational health/catalog requests remain distinguishable from computation POSTs in Network Activity.
+
+### Cache privacy and readiness
+
+Production builds precache only the root HTML and generated same-origin public JS/CSS/image/font assets, including the computation Worker. This build contains four resources: HTML, app JS, CSS and Worker JS. The allowlist rejects API paths, non-GET requests, foreign origins and query-bearing resource URLs. Profile data, API responses, results, approvals, keys and deferred requests are never written to CacheStorage. The application contains a public fictional sample fixture; public bundled fixtures are distinct from user-entered profile data.
+
+A SHA-256 digest of build contents versions the `datashadow-public-v7-*` cache. Installation must cache the complete manifest; partial installation is discarded. New versions wait for old tabs to close, avoiding forced reload of an unlocked workspace. Activation cleans older DataShadow public caches. Readiness is confirmed by a message to the active worker that verifies every manifest entry and browser control; it is not a hardcoded success badge. Existing installed workers can report readiness after an offline reload without fetching an update. If required resources are missing during an offline navigation, the worker returns a small reconnect message instead of an incomplete application shell.
+
+Service Workers require a supported browser and secure context (HTTPS or localhost). Development mode deliberately reports that production caching is unavailable. First-time offline visits are not guaranteed; install and verify readiness online first. Browser eviction, user clearing storage or private-browsing restrictions can remove cached code or saved ciphertext. Deployments under a subpath require adapting the current root scope and paths. Installed-PWA packaging is outside this phase.
+
+### Optional encrypted workspace
+
+Local Workspace starts in Memory-only mode. Enable encrypted local workspace and explicitly Save to persist a profile; editing afterward does not autosave. Refresh clears memory and requires Unlock to restore saved data. Clear Data clears the form; it does not delete the saved encrypted record. Lock clears decrypted data, dependent results/history, approvals and deferred tasks and cancels pending UI execution. Delete saved workspace removes the encrypted record while leaving current memory data available. A pending unlock cannot restore data after a subsequent Lock.
+
+Encryption uses browser Web Crypto: AES-GCM with a 256-bit non-extractable key, fresh 96-bit IV, 128-bit authentication tag, fresh 128-bit salt, and PBKDF2-HMAC-SHA-256 with 600,000 iterations. Passphrases must be 12–1024 characters. Authenticated additional data binds the format/KDF metadata. The saved record contains only version, cipher, KDF, iteration count, salt, IV and ciphertext; neither the passphrase nor key is persisted. Profile and record schemas are validated before restoration; incorrect passphrases, malformed records and tampering produce a sanitized failure without partial profile restoration. IndexedDB database `datashadow-encrypted-workspace-v1`, store `encrypted`, holds the single `workspace` record. An empty database may be opened to detect an existing record even in memory-only mode.
+
+References: [Web Crypto specification](https://www.w3.org/TR/webcrypto-1/) and [OWASP PBKDF2 guidance](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html). Encryption protects a stored record within a limited threat model. It does not protect an unlocked profile or typed passphrase from malicious same-origin scripts, extensions or a compromised device. Weak passphrases remain susceptible to offline guessing. JavaScript cannot guarantee immediate erasure of strings from memory; clearing state and byte buffers is best effort. There is no passphrase recovery, cloud backup, authentication or cross-device synchronization. Missing Web Crypto or IndexedDB leaves memory-only operation available.
+
+### Deferred remote tasks and reconnection
+
+Only otherwise valid remote work unavailable because of connectivity can be deferred. Guard/policy failures cannot use deferral to bypass validation. Up to 50 entries store only task identifiers/names, timestamps, status, reason, required resource, source-field identifiers and policy version. They contain no profile values, payload, minimized category, result, passphrase or approval. The queue is memory-only and disappears on refresh or workspace lock.
+
+Lifecycle: `DEFERRED → READY_FOR_REVIEW → EXECUTING → COMPLETED`, with `BLOCKED`, `FAILED`, `CANCELLED` and renewed `DEFERRED` outcomes where appropriate. Recovery only changes readiness; it sends no computation POST. Review regenerates the plan from current inputs, checks the current policy, shows the exact outgoing body and requires fresh approval where the task requires it. A changed policy blocks stale work. Changes to sources or approval invalidate pending execution. Atomic begin handling prevents duplicate execution from repeated clicks. Cancel/clear discards review and aborts pending UI work; cancellation cannot retract bytes already sent. Server-dependent benchmarks remain unavailable offline and are never fabricated locally.
+
+### Verification results — 2026-12-06
+
+Automated verification: **210 frontend tests in 17 files**, **22 backend tests**, ESLint, Ruff, TypeScript checking, production build and whitespace validation passed. The 16 new frontend tests cover measured connectivity/backoff, cache policy/versioning, metadata-only deferral and current-input guarded replay, real AES-GCM/PBKDF2 round trips/tampering, workspace opt-in/lock/delete and pending-unlock invalidation. Existing test coverage remains present. The production build emits a 353.26 kB application JS bundle (108.55 kB gzip), 25.55 kB CSS and 11.30 kB Worker. The existing Starlette/httpx deprecation warning does not fail backend tests.
+
+Actual isolated headless Google Chrome production verification used real Service Workers, CacheStorage, IndexedDB, computation Workers and FastAPI, without API mocks:
+
+- **A — Offline refresh:** the four public resources were installed and readiness verified. After browser network was disabled, reload and readiness worked, classification displayed, all six local computations ran in real Workers with zero API requests. Outputs included 2200 CU savings, 44% savings rate, 56% expense ratio, 60000 CU annual income and 26400 CU annual savings. Automatic local execution, transformation and the synthetic guard playground also worked offline.
+- **B — Backend unavailable:** with browser connectivity restored and FastAPI actually stopped, health reported backend unavailable. Local savings still returned 2200 CU; reviewed remote work became unavailable and could be deferred with zero computation POSTs.
+- **C — Recovery:** FastAPI was restored. Reconnection sent no computation request. Changing income to 8100 regenerated `6000_10000`; approval began unchecked. An unapproved attempt was blocked. After fresh approval, double-clicking execute produced exactly one POST: `{"task_id":"income_band_benchmark","parameters":{"income_band":"6000_10000"}}`. It matched the displayed preview and the task completed with a real backend response.
+- **D — Encryption:** a synthetic profile was saved while offline. IndexedDB inspection found only the seven ciphertext/metadata fields, no plaintext profile, passphrase or key. Cache inspection found no user-entered synthetic marker. Offline refresh required unlock; a wrong passphrase failed, the correct passphrase restored the profile, local calculation returned 2200 CU, Lock cleared it and Delete removed the saved record.
+
+The browser reported no page JavaScript errors. The 390 px viewport had no horizontal document overflow after the mobile layout correction. Connectivity/deferred events appeared independently of API counters. The backend was restored after the outage test. Temporary evidence lives under `/tmp/datashadow-phase7-*`; it is not application data or committed user data.
+
+Browser verification is page-scoped request observation, not packet capture or browser-wide security testing. Source review covers static cache filtering and update lifecycle; cache-version policy has automated tests. Destructive cache eviction/update activation across multiple old tabs, browser storage quotas/private-mode behavior, non-Chrome browsers and production HTTPS hosting were not exercised end to end. Missing-cache fallback is implemented but not claimed as a full browser-tested eviction scenario. The browser run sampled the income-band remote path; all remote contracts remain covered by automated tests. Local main-thread fallback has existing automated coverage; the offline browser scenario used actual Workers.
+
+### Exact offline demonstration commands
+
+Stop any Vite development server already using port 5173. In terminal 1, from this checkout:
+
+```sh
+cd /Users/sonakerketta/Documents/ChatGPT/DataShadow/backend
+.venv/bin/python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+In terminal 2:
+
+```sh
+cd /Users/sonakerketta/Documents/ChatGPT/DataShadow/frontend
+npm run build
+npm run preview
+```
+
+1. Open `http://127.0.0.1:5173/` in Chrome while online. Wait for **Ready for offline refresh** in Overview. If an update is waiting, close other tabs for this origin and reopen before testing the new build.
+2. In Chrome DevTools → Network, enable Offline and reload. Load Sample Data, inspect classification and run all six local computations. Local tasks must continue without API requests; remote benchmarks require connectivity.
+3. In Local Workspace, enable persistence, enter a test passphrase of at least 12 characters, Save, inspect IndexedDB, refresh offline and Unlock. Try a wrong passphrase, then the correct one; Lock and Delete afterward.
+4. Restore the browser Network setting. Stop FastAPI with Ctrl-C in terminal 1, then use Overview → Check connectivity. Local computation must still work. Generate/review an income-band payload, approve and execute to see UNAVAILABLE, then Defer remote task.
+5. Restart FastAPI with the same command. Use Check connectivity or wait for the bounded health backoff. Change income, open Deferred Tasks, Review, Generate, review the new exact payload and approve again. Execute and inspect DevTools for one minimized POST. Recovery alone must not send it.
+6. Network Activity shows health/API activity separately from connection/deferred events. Clear Activity and Clear Events act on their respective session histories.
+
+Run the full checks from the repository root:
+
+```sh
+npm run test --prefix frontend
+npm run lint --prefix frontend
+npm run typecheck --prefix frontend
+npm run build --prefix frontend
+PYTHONPATH=backend backend/.venv/bin/python -m unittest discover -s backend/tests
+backend/.venv/bin/ruff check backend
+git diff --check
+```
+
+Phase 7 preserves the earlier privacy limits: derived categories may remain sensitive, synthetic benchmarks are not population statistics, and client-side validation cannot establish a trustworthy client against malicious code. No raw-profile network transmission, automatic deferred transmission, persistent consent, external APIs, reconstruction or comprehensive audit page was added.

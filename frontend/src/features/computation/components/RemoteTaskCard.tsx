@@ -1,3 +1,15 @@
+import { connectivityManager } from "../../connectivity/connectivityManager";
+import { DeferTaskButton } from "../../offline/DeferTaskButton";
+import { evaluateExecution } from "../../decision-engine/decisionEngine";
+import type {
+  ExecutionSnapshot,
+  OrchestratedExecution,
+} from "../../decision-engine/types";
+import { recordBlocked } from "../../../services/controlledApi";
+import {
+  approvalKey,
+  transmissionApproved,
+} from "../../decision-engine/approval";
 import { useEffect, useRef, useState } from "react";
 import { remoteTaskRegistry } from "../remoteTaskRegistry";
 import { executeRemote, RemoteFailure } from "../remoteExecutor";
@@ -20,6 +32,7 @@ export function RemoteTaskCard({
   onHistory: (entry: RemoteHistoryEntry) => void;
 }) {
   const task = remoteTaskRegistry[taskId];
+  const [approval, setApproval] = useState<string | null>(null);
   const [category, setCategory] = useState("");
   const [execution, setExecution] = useState<RemoteExecution>();
   const [error, setError] = useState("");
@@ -43,9 +56,41 @@ export function RemoteTaskCard({
     pending.current = null;
     setRunning(false);
     setCategory(value);
+    setApproval(null);
     setExecution(undefined);
     setError("");
   };
+  const deferralSnapshot: ExecutionSnapshot = {
+    taskId,
+    localInputs: {},
+    parameters,
+    approval,
+    capabilities: {
+      webWorker: typeof Worker !== "undefined",
+      mainThread: true,
+    },
+    connectivity: { browserOnline: navigator.onLine, backend: "unavailable" },
+  };
+  const deferralResult: OrchestratedExecution | undefined =
+    availability === "unavailable" && error
+      ? { decision: evaluateExecution(deferralSnapshot), status: "unavailable" }
+      : undefined;
+  useEffect(() => {
+    const revoke = () => {
+      version.current++;
+      pending.current?.abort();
+      pending.current = null;
+      setRunning(false);
+      setApproval(null);
+      setExecution(undefined);
+    };
+    window.addEventListener("offline", revoke);
+    window.addEventListener("online", revoke);
+    return () => {
+      window.removeEventListener("offline", revoke);
+      window.removeEventListener("online", revoke);
+    };
+  }, []);
   const run = async () => {
     if (pending.current) return;
     let bytes: number;
@@ -53,6 +98,23 @@ export function RemoteTaskCard({
       bytes = previewRequest(taskId, parameters).bytes;
     } catch {
       setError("Select an allowed category.");
+      return;
+    }
+    if (!transmissionApproved(taskId, parameters, approval)) {
+      recordBlocked({
+        endpoint: "/api/computations/remote/execute",
+        method: "POST",
+        body: previewRequest(taskId, parameters).body,
+        approval,
+      });
+      setError(
+        "Approve transmission of the selected category before execution.",
+      );
+      return;
+    }
+    if (connectivityManager.getSnapshot().state === "OFFLINE") {
+      setAvailability("unavailable");
+      setError("Backend unavailable. Local computation remains usable.");
       return;
     }
     const controller = new AbortController();
@@ -63,7 +125,13 @@ export function RemoteTaskCard({
     setExecution(undefined);
     setError("");
     try {
-      const result = await executeRemote(taskId, parameters, controller.signal);
+      const result = await executeRemote(
+        taskId,
+        parameters,
+        controller.signal,
+        undefined,
+        approval,
+      );
       if (current !== version.current) return;
       setExecution(result);
       setAvailability("available");
@@ -158,6 +226,29 @@ export function RemoteTaskCard({
         </p>
       )}
       <RequestPreview taskId={taskId} parameters={parameters} />
+      {task.parameter && (
+        <label className="approval-control">
+          <input
+            type="checkbox"
+            checked={
+              approval !== null && approval === approvalKey(taskId, parameters)
+            }
+            disabled={!approvalKey(taskId, parameters)}
+            onChange={(event) => {
+              version.current++;
+              pending.current?.abort();
+              pending.current = null;
+              setRunning(false);
+              setApproval(
+                event.target.checked ? approvalKey(taskId, parameters) : null,
+              );
+              setExecution(undefined);
+              setError("");
+            }}
+          />
+          I approve transmitting this selected category for this task.
+        </label>
+      )}
       <div className="playground-actions">
         <button
           className="button primary"
@@ -182,6 +273,7 @@ export function RemoteTaskCard({
       </div>
       {running && <p role="status">Computing on the backend…</p>}
       {error && <p role="alert">{error}</p>}
+      <DeferTaskButton snapshot={deferralSnapshot} result={deferralResult} />
       {execution && <RemoteComputationResults execution={execution} />}
     </article>
   );

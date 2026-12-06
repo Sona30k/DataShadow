@@ -1263,3 +1263,217 @@ dd,
     grid-template-columns: 1fr;
   }
 }
+.automatic-task,
+.decision-result,
+.decision-simulator {
+  margin: 1.25rem 0;
+}
+.automatic-task label,
+.decision-simulator > label {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+.automatic-task select,
+.decision-simulator select {
+  max-width: 100%;
+  padding: 0.75rem;
+  border: 1px solid #cadbcf;
+  border-radius: 0.6rem;
+  background: white;
+  color: #183b29;
+}
+.approval-control {
+  display: flex !important;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: 1rem 0;
+  font-weight: 600;
+}
+.approval-control input {
+  width: auto;
+  margin-top: 0.25rem;
+  accent-color: #28734a;
+}
+.simulator-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+  margin: 1rem 0;
+}
+.simulator-controls label {
+  display: flex;
+  gap: 0.5rem;
+}
+.simulator-controls input {
+  width: auto;
+  accent-color: #28734a;
+}
+.decision-result li {
+  margin: 0.6rem 0;
+}
+.decision-result p,
+.automatic-task p {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 650px) {
+  .simulator-controls {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Phase 6 uses the existing green surfaces with readable review spacing. */
+.minimization-panel {
+  min-width: 0;
+}
+.minimization-panel > .panel,
+.network-activity > .panel,
+.guard-playground {
+  padding: 24px;
+  margin: 20px 0;
+}
+.minimization-panel h2,
+.network-activity h2,
+.guard-playground h2 {
+  font-size: 20px;
+  font-weight: 650;
+  margin-bottom: 12px;
+}
+.minimization-panel h3 {
+  font-size: 17px;
+  font-weight: 650;
+  margin-bottom: 12px;
+}
+.minimization-panel p,
+.network-activity p,
+.guard-playground p {
+  line-height: 1.65;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+.minimization-panel label:not(.approval-control),
+.network-activity label,
+.guard-playground label {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0;
+  font-weight: 600;
+}
+.minimization-panel select,
+.network-activity select,
+.guard-playground select {
+  max-width: 100%;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #cadbcf;
+  border-radius: 9px;
+  background: white;
+  color: #183b29;
+}
+.minimization-panel .button {
+  margin: 6px 8px 6px 0;
+}
+.request-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 16px;
+  background: #edf5f0;
+  border: 1px solid #d9e5dc;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.minimization-panel .remote-result {
+  padding: 24px;
+  background: #edf5f0;
+  border-radius: 12px;
+}
+.network-activity td:first-child {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .minimization-panel > .panel,
+  .network-activity > .panel,
+  .guard-playground {
+    padding: 16px;
+  }
+}
+
+.offline-readiness,
+.workspace-controls,
+.deferred-tasks > .panel {
+  padding: 24px;
+  margin: 22px 0;
+}
+.offline-readiness h2,
+.workspace-controls h2,
+.deferred-tasks h2 {
+  font-size: 20px;
+  font-weight: 650;
+  margin-bottom: 12px;
+}
+.workspace-controls h1,
+.deferred-tasks > h1 {
+  font-size: 30px;
+  margin-bottom: 16px;
+}
+.offline-readiness p,
+.workspace-controls p,
+.deferred-tasks p {
+  margin: 12px 0;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.workspace-controls label:not(.approval-control) {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0;
+}
+.workspace-controls input[type="password"] {
+  width: 100%;
+  max-width: 480px;
+  padding: 12px;
+  border: 1px solid #cadbcf;
+  border-radius: 8px;
+}
+.deferred-tasks .button {
+  margin: 6px 8px 6px 0;
+}
+@media (max-width: 600px) {
+  .topbar {
+    flex-wrap: wrap;
+    gap: 8px;
+    height: auto;
+    padding: 12px;
+  }
+  .offline-readiness,
+  .workspace-controls,
+  .deferred-tasks > .panel {
+    padding: 16px;
+  }
+}
+.architecture {
+  min-width: 0;
+}
+.health-line span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 650px) {
+  .architecture {
+    flex-direction: column;
+    gap: 16px;
+  }
+  .browser-node,
+  .server-node {
+    width: 100%;
+    min-width: 0;
+  }
+  .health-line {
+    width: 100%;
+  }
+  .topbar .prototype {
+    display: inline-block;
+    white-space: normal;
+  }
+}

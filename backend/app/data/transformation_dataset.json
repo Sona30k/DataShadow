@@ -1,0 +1,711 @@
+{
+  "metadata": {
+    "id": "synthetic-transform-v2",
+    "name": "Synthetic transformation reference",
+    "version": "2.0.0",
+    "provenance": "100 deterministic fictional demonstration records; not population statistics. Five income bands crossed with five age groups and four records per cell.",
+    "synthetic": true
+  },
+  "records": [
+    {
+      "income_band": "below_2000",
+      "age_group": "under_18",
+      "age": 17,
+      "monthly_income": 1500,
+      "monthly_expenses": 675.0
+    },
+    {
+      "income_band": "below_2000",
+      "age_group": "under_18",
+      "age": 17,
+      "monthly_income": 1550,
+      "monthly_expenses": 713.0
+    },
+    {
+      "income_band": "below_2000",
+      "age_group": "under_18",
+      "age": 17,
+      "monthly_income": 1600,
+      "monthly_expenses": 752.0
+    },
+    {
+      "income_band": "below_2000",
+      "age_group": "under_18",
+      "age": 17,
+      "monthly_income": 1650,
+      "monthly_expenses": 792.0
+    },
+    {
+      "income_band": "below_2000",
+      "age_group": "18_25",
+      "age": 22,
+      "monthly_income": 1500,
+      "monthly_expenses": 705.0
+    },
+    {
+      "income_band": "below_2000",
+      "age_group": "18_25",
+      "age": 22,
+      "monthly_income": 1550,
+      "monthly_expenses": 744.0
+    },
+    {
+      "income_band": "below_2000",
+      "age_group": "18_25",
+      "age": 22,
+      "monthly_income": 1600,
+      "monthly_expenses": 784.0
+    },
+    {
+      "income_band": "below_2000",
+      "age_group": "18_25",
+      "age": 22,
+      "monthly_income": 1650,
+      "monthly_expenses": 825.0
+    },
+    {
+      "income_band": "below_2000",
+      "age_group": "26_40",
+      "age": 33,
+      "monthly_income": 1500,
+      "monthly_expenses": 735.0
+    },
+    {
+      "income_band": "below_2000",
+      "age_group": "26_40",
+      "age": 33,
+      "monthly_income": 1550,
+      "monthly_expenses": 775.0
+    },
+    {
+      "income_band": "below_2000",
+      "age_group": "26_40",
+      "age": 33,
+      "monthly_income": 1600,
+      "monthly_expenses": 816.0
+    },
+    {
+      "income_band": "below_2000",
+      "age_group": "26_40",
+      "age": 33,
+      "monthly_income": 1650,
+      "monthly_expenses": 858.0
+    },
+    {
+      "income_band": "below_2000",
+      "age_group": "41_60",
+      "age": 50,
+      "monthly_income": 1500,
+      "monthly_expenses": 765.0
+    },
+    {
+      "income_band": "below_2000",
+      "age_group": "41_60",
+      "age": 50,
+      "monthly_income": 1550,
+      "monthly_expenses": 806.0
+    },
+    {
+      "income_band": "below_2000",
+      "age_group": "41_60",
+      "age": 50,
+      "monthly_income": 1600,
+      "monthly_expenses": 848.0
+    },
+    {
+      "income_band": "below_2000",
+      "age_group": "41_60",
+      "age": 50,
+      "monthly_income": 1650,
+      "monthly_expenses": 891.0
+    },
+    {
+      "income_band": "below_2000",
+      "age_group": "61_plus",
+      "age": 70,
+      "monthly_income": 1500,
+      "monthly_expenses": 795.0
+    },
+    {
+      "income_band": "below_2000",
+      "age_group": "61_plus",
+      "age": 70,
+      "monthly_income": 1550,
+      "monthly_expenses": 837.0
+    },
+    {
+      "income_band": "below_2000",
+      "age_group": "61_plus",
+      "age": 70,
+      "monthly_income": 1600,
+      "monthly_expenses": 880.0
+    },
+    {
+      "income_band": "below_2000",
+      "age_group": "61_plus",
+      "age": 70,
+      "monthly_income": 1650,
+      "monthly_expenses": 924.0
+    },
+    {
+      "income_band": "2000_4000",
+      "age_group": "under_18",
+      "age": 17,
+      "monthly_income": 3000,
+      "monthly_expenses": 1440.0
+    },
+    {
+      "income_band": "2000_4000",
+      "age_group": "under_18",
+      "age": 17,
+      "monthly_income": 3050,
+      "monthly_expenses": 1494.5
+    },
+    {
+      "income_band": "2000_4000",
+      "age_group": "under_18",
+      "age": 17,
+      "monthly_income": 3100,
+      "monthly_expenses": 1550.0
+    },
+    {
+      "income_band": "2000_4000",
+      "age_group": "under_18",
+      "age": 17,
+      "monthly_income": 3150,
+      "monthly_expenses": 1606.5
+    },
+    {
+      "income_band": "2000_4000",
+      "age_group": "18_25",
+      "age": 22,
+      "monthly_income": 3000,
+      "monthly_expenses": 1500.0
+    },
+    {
+      "income_band": "2000_4000",
+      "age_group": "18_25",
+      "age": 22,
+      "monthly_income": 3050,
+      "monthly_expenses": 1555.5
+    },
+    {
+      "income_band": "2000_4000",
+      "age_group": "18_25",
+      "age": 22,
+      "monthly_income": 3100,
+      "monthly_expenses": 1612.0
+    },
+    {
+      "income_band": "2000_4000",
+      "age_group": "18_25",
+      "age": 22,
+      "monthly_income": 3150,
+      "monthly_expenses": 1669.5
+    },
+    {
+      "income_band": "2000_4000",
+      "age_group": "26_40",
+      "age": 33,
+      "monthly_income": 3000,
+      "monthly_expenses": 1560.0
+    },
+    {
+      "income_band": "2000_4000",
+      "age_group": "26_40",
+      "age": 33,
+      "monthly_income": 3050,
+      "monthly_expenses": 1616.5
+    },
+    {
+      "income_band": "2000_4000",
+      "age_group": "26_40",
+      "age": 33,
+      "monthly_income": 3100,
+      "monthly_expenses": 1674.0
+    },
+    {
+      "income_band": "2000_4000",
+      "age_group": "26_40",
+      "age": 33,
+      "monthly_income": 3150,
+      "monthly_expenses": 1732.5
+    },
+    {
+      "income_band": "2000_4000",
+      "age_group": "41_60",
+      "age": 50,
+      "monthly_income": 3000,
+      "monthly_expenses": 1620.0
+    },
+    {
+      "income_band": "2000_4000",
+      "age_group": "41_60",
+      "age": 50,
+      "monthly_income": 3050,
+      "monthly_expenses": 1677.5
+    },
+    {
+      "income_band": "2000_4000",
+      "age_group": "41_60",
+      "age": 50,
+      "monthly_income": 3100,
+      "monthly_expenses": 1736.0
+    },
+    {
+      "income_band": "2000_4000",
+      "age_group": "41_60",
+      "age": 50,
+      "monthly_income": 3150,
+      "monthly_expenses": 1795.5
+    },
+    {
+      "income_band": "2000_4000",
+      "age_group": "61_plus",
+      "age": 70,
+      "monthly_income": 3000,
+      "monthly_expenses": 1680.0
+    },
+    {
+      "income_band": "2000_4000",
+      "age_group": "61_plus",
+      "age": 70,
+      "monthly_income": 3050,
+      "monthly_expenses": 1738.5
+    },
+    {
+      "income_band": "2000_4000",
+      "age_group": "61_plus",
+      "age": 70,
+      "monthly_income": 3100,
+      "monthly_expenses": 1798.0
+    },
+    {
+      "income_band": "2000_4000",
+      "age_group": "61_plus",
+      "age": 70,
+      "monthly_income": 3150,
+      "monthly_expenses": 1858.5
+    },
+    {
+      "income_band": "4000_6000",
+      "age_group": "under_18",
+      "age": 17,
+      "monthly_income": 5000,
+      "monthly_expenses": 2550.0
+    },
+    {
+      "income_band": "4000_6000",
+      "age_group": "under_18",
+      "age": 17,
+      "monthly_income": 5050,
+      "monthly_expenses": 2626.0
+    },
+    {
+      "income_band": "4000_6000",
+      "age_group": "under_18",
+      "age": 17,
+      "monthly_income": 5100,
+      "monthly_expenses": 2703.0
+    },
+    {
+      "income_band": "4000_6000",
+      "age_group": "under_18",
+      "age": 17,
+      "monthly_income": 5150,
+      "monthly_expenses": 2781.0
+    },
+    {
+      "income_band": "4000_6000",
+      "age_group": "18_25",
+      "age": 22,
+      "monthly_income": 5000,
+      "monthly_expenses": 2650.0
+    },
+    {
+      "income_band": "4000_6000",
+      "age_group": "18_25",
+      "age": 22,
+      "monthly_income": 5050,
+      "monthly_expenses": 2727.0
+    },
+    {
+      "income_band": "4000_6000",
+      "age_group": "18_25",
+      "age": 22,
+      "monthly_income": 5100,
+      "monthly_expenses": 2805.0
+    },
+    {
+      "income_band": "4000_6000",
+      "age_group": "18_25",
+      "age": 22,
+      "monthly_income": 5150,
+      "monthly_expenses": 2884.0
+    },
+    {
+      "income_band": "4000_6000",
+      "age_group": "26_40",
+      "age": 33,
+      "monthly_income": 5000,
+      "monthly_expenses": 2750.0
+    },
+    {
+      "income_band": "4000_6000",
+      "age_group": "26_40",
+      "age": 33,
+      "monthly_income": 5050,
+      "monthly_expenses": 2828.0
+    },
+    {
+      "income_band": "4000_6000",
+      "age_group": "26_40",
+      "age": 33,
+      "monthly_income": 5100,
+      "monthly_expenses": 2907.0
+    },
+    {
+      "income_band": "4000_6000",
+      "age_group": "26_40",
+      "age": 33,
+      "monthly_income": 5150,
+      "monthly_expenses": 2987.0
+    },
+    {
+      "income_band": "4000_6000",
+      "age_group": "41_60",
+      "age": 50,
+      "monthly_income": 5000,
+      "monthly_expenses": 2850.0
+    },
+    {
+      "income_band": "4000_6000",
+      "age_group": "41_60",
+      "age": 50,
+      "monthly_income": 5050,
+      "monthly_expenses": 2929.0
+    },
+    {
+      "income_band": "4000_6000",
+      "age_group": "41_60",
+      "age": 50,
+      "monthly_income": 5100,
+      "monthly_expenses": 3009.0
+    },
+    {
+      "income_band": "4000_6000",
+      "age_group": "41_60",
+      "age": 50,
+      "monthly_income": 5150,
+      "monthly_expenses": 3090.0
+    },
+    {
+      "income_band": "4000_6000",
+      "age_group": "61_plus",
+      "age": 70,
+      "monthly_income": 5000,
+      "monthly_expenses": 2950.0
+    },
+    {
+      "income_band": "4000_6000",
+      "age_group": "61_plus",
+      "age": 70,
+      "monthly_income": 5050,
+      "monthly_expenses": 3030.0
+    },
+    {
+      "income_band": "4000_6000",
+      "age_group": "61_plus",
+      "age": 70,
+      "monthly_income": 5100,
+      "monthly_expenses": 3111.0
+    },
+    {
+      "income_band": "4000_6000",
+      "age_group": "61_plus",
+      "age": 70,
+      "monthly_income": 5150,
+      "monthly_expenses": 3193.0
+    },
+    {
+      "income_band": "6000_10000",
+      "age_group": "under_18",
+      "age": 17,
+      "monthly_income": 8000,
+      "monthly_expenses": 4320.0
+    },
+    {
+      "income_band": "6000_10000",
+      "age_group": "under_18",
+      "age": 17,
+      "monthly_income": 8050,
+      "monthly_expenses": 4427.5
+    },
+    {
+      "income_band": "6000_10000",
+      "age_group": "under_18",
+      "age": 17,
+      "monthly_income": 8100,
+      "monthly_expenses": 4536.0
+    },
+    {
+      "income_band": "6000_10000",
+      "age_group": "under_18",
+      "age": 17,
+      "monthly_income": 8150,
+      "monthly_expenses": 4645.5
+    },
+    {
+      "income_band": "6000_10000",
+      "age_group": "18_25",
+      "age": 22,
+      "monthly_income": 8000,
+      "monthly_expenses": 4480.0
+    },
+    {
+      "income_band": "6000_10000",
+      "age_group": "18_25",
+      "age": 22,
+      "monthly_income": 8050,
+      "monthly_expenses": 4588.5
+    },
+    {
+      "income_band": "6000_10000",
+      "age_group": "18_25",
+      "age": 22,
+      "monthly_income": 8100,
+      "monthly_expenses": 4698.0
+    },
+    {
+      "income_band": "6000_10000",
+      "age_group": "18_25",
+      "age": 22,
+      "monthly_income": 8150,
+      "monthly_expenses": 4808.5
+    },
+    {
+      "income_band": "6000_10000",
+      "age_group": "26_40",
+      "age": 33,
+      "monthly_income": 8000,
+      "monthly_expenses": 4640.0
+    },
+    {
+      "income_band": "6000_10000",
+      "age_group": "26_40",
+      "age": 33,
+      "monthly_income": 8050,
+      "monthly_expenses": 4749.5
+    },
+    {
+      "income_band": "6000_10000",
+      "age_group": "26_40",
+      "age": 33,
+      "monthly_income": 8100,
+      "monthly_expenses": 4860.0
+    },
+    {
+      "income_band": "6000_10000",
+      "age_group": "26_40",
+      "age": 33,
+      "monthly_income": 8150,
+      "monthly_expenses": 4971.5
+    },
+    {
+      "income_band": "6000_10000",
+      "age_group": "41_60",
+      "age": 50,
+      "monthly_income": 8000,
+      "monthly_expenses": 4800.0
+    },
+    {
+      "income_band": "6000_10000",
+      "age_group": "41_60",
+      "age": 50,
+      "monthly_income": 8050,
+      "monthly_expenses": 4910.5
+    },
+    {
+      "income_band": "6000_10000",
+      "age_group": "41_60",
+      "age": 50,
+      "monthly_income": 8100,
+      "monthly_expenses": 5022.0
+    },
+    {
+      "income_band": "6000_10000",
+      "age_group": "41_60",
+      "age": 50,
+      "monthly_income": 8150,
+      "monthly_expenses": 5134.5
+    },
+    {
+      "income_band": "6000_10000",
+      "age_group": "61_plus",
+      "age": 70,
+      "monthly_income": 8000,
+      "monthly_expenses": 4960.0
+    },
+    {
+      "income_band": "6000_10000",
+      "age_group": "61_plus",
+      "age": 70,
+      "monthly_income": 8050,
+      "monthly_expenses": 5071.5
+    },
+    {
+      "income_band": "6000_10000",
+      "age_group": "61_plus",
+      "age": 70,
+      "monthly_income": 8100,
+      "monthly_expenses": 5184.0
+    },
+    {
+      "income_band": "6000_10000",
+      "age_group": "61_plus",
+      "age": 70,
+      "monthly_income": 8150,
+      "monthly_expenses": 5297.5
+    },
+    {
+      "income_band": "10000_plus",
+      "age_group": "under_18",
+      "age": 17,
+      "monthly_income": 12000,
+      "monthly_expenses": 6840.0
+    },
+    {
+      "income_band": "10000_plus",
+      "age_group": "under_18",
+      "age": 17,
+      "monthly_income": 12050,
+      "monthly_expenses": 6989.0
+    },
+    {
+      "income_band": "10000_plus",
+      "age_group": "under_18",
+      "age": 17,
+      "monthly_income": 12100,
+      "monthly_expenses": 7139.0
+    },
+    {
+      "income_band": "10000_plus",
+      "age_group": "under_18",
+      "age": 17,
+      "monthly_income": 12150,
+      "monthly_expenses": 7290.0
+    },
+    {
+      "income_band": "10000_plus",
+      "age_group": "18_25",
+      "age": 22,
+      "monthly_income": 12000,
+      "monthly_expenses": 7080.0
+    },
+    {
+      "income_band": "10000_plus",
+      "age_group": "18_25",
+      "age": 22,
+      "monthly_income": 12050,
+      "monthly_expenses": 7230.0
+    },
+    {
+      "income_band": "10000_plus",
+      "age_group": "18_25",
+      "age": 22,
+      "monthly_income": 12100,
+      "monthly_expenses": 7381.0
+    },
+    {
+      "income_band": "10000_plus",
+      "age_group": "18_25",
+      "age": 22,
+      "monthly_income": 12150,
+      "monthly_expenses": 7533.0
+    },
+    {
+      "income_band": "10000_plus",
+      "age_group": "26_40",
+      "age": 33,
+      "monthly_income": 12000,
+      "monthly_expenses": 7320.0
+    },
+    {
+      "income_band": "10000_plus",
+      "age_group": "26_40",
+      "age": 33,
+      "monthly_income": 12050,
+      "monthly_expenses": 7471.0
+    },
+    {
+      "income_band": "10000_plus",
+      "age_group": "26_40",
+      "age": 33,
+      "monthly_income": 12100,
+      "monthly_expenses": 7623.0
+    },
+    {
+      "income_band": "10000_plus",
+      "age_group": "26_40",
+      "age": 33,
+      "monthly_income": 12150,
+      "monthly_expenses": 7776.0
+    },
+    {
+      "income_band": "10000_plus",
+      "age_group": "41_60",
+      "age": 50,
+      "monthly_income": 12000,
+      "monthly_expenses": 7560.0
+    },
+    {
+      "income_band": "10000_plus",
+      "age_group": "41_60",
+      "age": 50,
+      "monthly_income": 12050,
+      "monthly_expenses": 7712.0
+    },
+    {
+      "income_band": "10000_plus",
+      "age_group": "41_60",
+      "age": 50,
+      "monthly_income": 12100,
+      "monthly_expenses": 7865.0
+    },
+    {
+      "income_band": "10000_plus",
+      "age_group": "41_60",
+      "age": 50,
+      "monthly_income": 12150,
+      "monthly_expenses": 8019.0
+    },
+    {
+      "income_band": "10000_plus",
+      "age_group": "61_plus",
+      "age": 70,
+      "monthly_income": 12000,
+      "monthly_expenses": 7800.0
+    },
+    {
+      "income_band": "10000_plus",
+      "age_group": "61_plus",
+      "age": 70,
+      "monthly_income": 12050,
+      "monthly_expenses": 7953.0
+    },
+    {
+      "income_band": "10000_plus",
+      "age_group": "61_plus",
+      "age": 70,
+      "monthly_income": 12100,
+      "monthly_expenses": 8107.0
+    },
+    {
+      "income_band": "10000_plus",
+      "age_group": "61_plus",
+      "age": 70,
+      "monthly_income": 12150,
+      "monthly_expenses": 8262.0
+    }
+  ]
+}
