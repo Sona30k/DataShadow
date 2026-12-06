@@ -2,7 +2,7 @@ import { DeferTaskButton } from "../../offline/DeferTaskButton";
 import { MinimizationPanel } from "../../data-minimization/components/MinimizationPanel";
 import { useEffect, useRef, useState } from "react";
 import { useBackendHealth } from "../../../hooks/useBackendHealth";
-import { isTaskId } from "../../computation/taskRegistry";
+import { fieldLabels, isTaskId } from "../../computation/taskRegistry";
 import { remoteTaskRegistry } from "../../computation/remoteTaskRegistry";
 import { ComputationResults } from "../../computation/components/ComputationResults";
 import { RemoteComputationResults } from "../../computation/components/RemoteComputationResults";
@@ -170,30 +170,25 @@ export function AutomaticExecutionPanel({
         Evaluation never executes a benchmark. Health checks contain no profile
         data.
       </p>
-      <section className="panel">
+      <section className="panel content-card">
         <h3>Environment</h3>
-        <p>
-          Browser indicator: {online ? "online" : "offline"} (advisory) ·
-          Backend: {backend}
+        <div className="status-grid">
+          <div><span className="small-label">Browser</span><strong>{online ? "Online" : "Offline"}</strong></div>
+          <div><span className="small-label">Backend</span><strong>{backend}</strong></div>
+          <div><span className="small-label">Web Worker</span><strong>{capabilities.webWorker ? "Available" : "Unavailable"}</strong></div>
+          <div><span className="small-label">Fallback</span><strong>{capabilities.mainThread ? "Available" : "Unavailable"}</strong></div>
+        </div>
+        <p className="sr-only">
+          Browser indicator: {online ? "online" : "offline"} (advisory) · Backend: {backend}
         </p>
-        <p>
-          Web Worker support detected: {capabilities.webWorker ? "yes" : "no"} ·
-          Main-thread fallback available:{" "}
-          {capabilities.mainThread ? "yes" : "no"}
-        </p>
-        <button
+        <div className="action-group"><button
           className="button secondary"
-          onClick={() => {
-            setDecision(undefined);
-            health.retry();
-          }}
+          onClick={() => { setDecision(undefined); health.retry(); }}
           disabled={health.status === "checking"}
-        >
-          Check backend availability
-        </button>
+        >Check backend availability</button></div>
       </section>
-      <section className="panel automatic-task">
-        <label>
+      <section className="panel content-card automatic-task">
+        <label className="form-group">
           Computation task
           <select
             aria-label="Computation task"
@@ -212,20 +207,24 @@ export function AutomaticExecutionPanel({
           </select>
         </label>
         <p>{task.description}</p>
-        <p>Required inputs: {task.requiredFields.join(", ") || "None"}</p>
-        <p>
+        <p className="supporting-text">Required inputs: {task.requiredFields.map((field) => fieldLabels[field as keyof typeof fieldLabels] ?? field).join(", ") || "None"}</p>
+        <p className="supporting-text">
           Required resources:{" "}
           {task.serverResources.join(", ") || "Browser only"}
         </p>
-        <p>
+        <p className="supporting-text">
           Input fields used locally:{" "}
-          {isTaskId(selected) ? task.requiredFields.join(", ") : "None"}.
+          {isTaskId(selected)
+            ? task.requiredFields
+                .map((field) => fieldLabels[field as keyof typeof fieldLabels] ?? field)
+                .join(", ")
+            : "None"}.
           Unrelated profile fields are excluded. Unauthorized remote fields are
           blocked, not transformed.
         </p>
         {remote?.parameter && (
           <>
-            <label>
+            <label className="form-group">
               {remote.parameter === "occupation_category"
                 ? "Automatic occupation category"
                 : "Automatic demonstration region"}
@@ -287,7 +286,7 @@ export function AutomaticExecutionPanel({
             I approve transmitting this selected category for this task.
           </label>
         )}
-        <div className="playground-actions">
+        <div className="action-group">
           <button
             className="button secondary"
             disabled={running}
@@ -325,7 +324,7 @@ export function AutomaticExecutionPanel({
       {execution?.remote && (
         <RemoteComputationResults execution={execution.remote} />
       )}
-      <section className="panel">
+      <section className="panel content-card decision-history">
         <h2>Decision history</h2>
         <p>
           Last 50 decisions in session memory; no input values, request bodies

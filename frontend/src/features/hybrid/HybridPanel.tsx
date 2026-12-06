@@ -143,8 +143,14 @@ export function HybridPanel({
           </p>
         </div>
       </div>
-      <section className="panel">
-        <label>
+      <section className="panel content-card hybrid-config">
+        <div className="card-content">
+        <h2>Configure your comparison</h2>
+        <p className="supporting-text">
+          Choose a synthetic reference benchmark to compare with your local
+          financial summary.
+        </p>
+        <label className="form-group">
           Comparison workflow
           <select
             aria-label="Comparison workflow"
@@ -159,11 +165,15 @@ export function HybridPanel({
             ))}
           </select>
         </label>
-        <p>
-          HYBRID plan · local {workflows[id].local} → guarded{" "}
-          {workflows[id].remote} → browser-side reconstruction.
+        <p className="supporting-text">
+          Calculate your financial summary locally, retrieve an approved
+          income-band benchmark, and reconstruct your personalized comparison
+          in the browser.
         </p>
-        <div className="execution-toolbar">
+        <div className="workflow-steps" aria-label="Comparison workflow">
+          <span>Local computation</span><span>Minimized request</span><span>Remote benchmark</span><span>Personalized result</span>
+        </div>
+        <div className="action-group">
           <button
             className="button primary"
             disabled={busy}
@@ -189,10 +199,11 @@ export function HybridPanel({
           {stage}
         </p>
         {notice && <p role="status">{notice}</p>}{" "}
-        <p>
+        <p className="supporting-text">
           Personalized results are sensitive and remain in memory. Synthetic
           reference data is demonstration data, not financial advice.
         </p>
+        </div>
       </section>
       {prepared && <ComputationResults results={[prepared.local]} />}
       {prepared?.stage === "Blocked" && (

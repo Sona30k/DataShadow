@@ -31,15 +31,15 @@ import { DataClassification } from "./pages/DataClassification";
 import { useLocalComputations } from "./features/computation/useLocalComputations";
 import { ExecutionEngine } from "./pages/ExecutionEngine";
 const navigation = [
-  { name: "Overview", icon: LayoutDashboard },
-  { name: "Data Input", icon: FileInput },
-  { name: "Data Classification", icon: Tags },
-  { name: "Execution Engine", icon: Cpu },
-  { name: "Personalized Insights", icon: Cpu },
-  { name: "Network Activity", icon: Activity },
-  { name: "Local Workspace", icon: LockKeyhole },
-  { name: "Deferred Tasks", icon: Activity },
-  { name: "Privacy Audit", icon: ClipboardCheck },
+  { group: "Workspace", name: "Overview", icon: LayoutDashboard },
+  { group: "Workspace", name: "Data Input", icon: FileInput },
+  { group: "Workspace", name: "Data Classification", icon: Tags },
+  { group: "Computation", name: "Execution Engine", icon: Cpu },
+  { group: "Computation", name: "Personalized Insights", icon: Cpu },
+  { group: "Privacy", name: "Network Activity", icon: Activity },
+  { group: "Privacy", name: "Local Workspace", icon: LockKeyhole },
+  { group: "Privacy", name: "Deferred Tasks", icon: Activity },
+  { group: "Privacy", name: "Privacy Audit", icon: ClipboardCheck },
 ];
 export default function App() {
   const [page, setPage] = useState("Overview");
@@ -108,21 +108,27 @@ export default function App() {
             id="navigation"
             className={`sidebar-content ${menuOpen ? "is-open" : ""}`}
           >
-            <span className="nav-label">WORKSPACE</span>
             <nav aria-label="Main navigation">
-              {navigation.map(({ name, icon: Icon }) => (
-                <button
-                  key={name}
-                  aria-current={page === name ? "page" : undefined}
-                  className={`nav-item ${page === name ? "active" : ""}`}
-                  onClick={() => {
-                    setPage(name);
-                    setMenuOpen(false);
-                  }}
-                >
-                  <Icon size={19} />
-                  <span>{name}</span>
-                </button>
+              {["Workspace", "Computation", "Privacy"].map((group) => (
+                <div className="nav-group" key={group}>
+                  <span className="nav-label">{group}</span>
+                  {navigation
+                    .filter((item) => item.group === group)
+                    .map(({ name, icon: Icon }) => (
+                      <button
+                        key={name}
+                        aria-current={page === name ? "page" : undefined}
+                        className={`nav-item ${page === name ? "active" : ""}`}
+                        onClick={() => {
+                          setPage(name);
+                          setMenuOpen(false);
+                        }}
+                      >
+                        <Icon size={18} />
+                        <span>{name}</span>
+                      </button>
+                    ))}
+                </div>
               ))}
             </nav>
             <div className="sidebar-bottom">

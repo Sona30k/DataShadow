@@ -40,7 +40,7 @@ export function ExecutionEngine({
   const cancel = engine.cancelPending;
   useEffect(() => () => cancel(), [cancel]);
   return (
-    <>
+    <div className="execution-page section-stack">
       <div className="page-heading">
         <div>
           <span className="eyebrow">COMPUTE WHERE YOUR DATA LIVES</span>
@@ -53,7 +53,7 @@ export function ExecutionEngine({
         </div>
       </div>
       <div
-        className="execution-toolbar"
+        className="execution-toolbar execution-tabs"
         role="group"
         aria-label="Execution location"
       >
@@ -237,6 +237,6 @@ export function ExecutionEngine({
         advantage. Remote tasks use separate explicit requests; offline reload
         requires successful production application cache installation.
       </p>
-    </>
+    </div>
   );
 }

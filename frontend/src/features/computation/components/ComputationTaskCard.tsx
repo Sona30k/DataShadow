@@ -15,16 +15,18 @@ export function ComputationTaskCard({
 }) {
   return (
     <article
-      className={`panel computation-task ${selected ? "selected-task" : ""}`}
+      className={`panel content-card computation-task ${selected ? "selected-task" : ""}`}
     >
-      <span className="small-label">LOCAL · BROWSER</span>
-      <h3>{task.name}</h3>
-      <p>{task.description}</p>
-      <p className="muted">
-        Required:{" "}
-        {task.requiredFields.map((field) => fieldLabels[field]).join(", ")}
-      </p>
-      <div className="playground-actions">
+      <div className="card-content">
+        <span className="small-label">LOCAL · BROWSER</span>
+        <h3>{task.name}</h3>
+        <p>{task.description}</p>
+        <p className="muted">
+          Required:{" "}
+          {task.requiredFields.map((field) => fieldLabels[field]).join(", ")}
+        </p>
+      </div>
+      <div className="action-group">
         <button
           className="button secondary"
           aria-pressed={selected}
